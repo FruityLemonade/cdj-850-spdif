@@ -21,10 +21,20 @@ Neither the CDJ-400 nor the CDJ-800MK2 uses an external S/PDIF transmitter IC. B
 - [x] Verify CDJ-400 (`RRV3679`) and CDJ-800MK2 (`RRV3364`) digital output circuits — see [docs/hardware.md](docs/hardware.md)
 - [x] Confirm whether stock CDJ-850 v1.13 DSP firmware enables DAX — **no**, `seg2` clears `PCRD`/`PRRD` to `$000000` and `seg4` leaves the DAX vectors unused; see [docs/dsp-firmware.md](docs/dsp-firmware.md)
 - [x] Extract and trace CDJ-400 v1.33 DSP56371 DAX init (`seg2`) and ISR (`seg4`) — see [docs/dsp-firmware.md](docs/dsp-firmware.md)
+- [x] Write reproducible CDJ-850 v1.13 DSP patch script — [scripts/patch_cdj850_dsp.py](scripts/patch_cdj850_dsp.py)
+- [x] Verify patched DSP image in standalone DSP56300 core (`XADRA`/`XADRB` streaming, analog ESAI0 TX output bit-identical to stock)
 - [ ] Verify CDJ-850 PCB/schematic (`RRV4128` p. 68–75) connections on `IC301` pins 69 & 70
-- [ ] Port CDJ-400's `seg2` DAX init and `seg4` DAX ISR to CDJ-850 v1.13
-- [ ] Test patched DSP image in the emulator's DSP56300 core (`cdj-850-emulator`)
 - [ ] Build and install the output buffer + RCA jack on physical hardware and verify with an oscilloscope / mixer digital input
+
+## Usage
+
+```bash
+# Patch extracted CDJ-850 v1.13 DSP segment frames (for standalone DSP core testing)
+python3 scripts/patch_cdj850_dsp.py --segments <indir> <outdir>
+
+# Patch a full main_unpacked.bin (relocates seg2 & seg4 past end of image)
+python3 scripts/patch_cdj850_dsp.py --main main_unpacked.bin main_unpacked_spdif.bin
+```
 
 ## Documentation
 

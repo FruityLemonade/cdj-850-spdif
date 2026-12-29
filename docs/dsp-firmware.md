@@ -91,9 +91,30 @@ The CDJ-400's DAX ISR (`P:$03EE..$0414`) writes:
 - `XADRB` (`X:$FFFFD3`) at `P:$040E` (`$08CE13`, `MOVEP A, X:XADRB`)
 - Restores saved registers and returns with `RTI` (`$000004`) at `P:$0414`.
 
-## CDJ-850 patch plan
+## Implemented patch & verification (`scripts/patch_cdj850_dsp.py`)
 
-1. **`seg2`**: set `PCRD` (`X:$FFFFD7`) and `PRRD` (`X:$FFFFD6`) to `$000003`, and insert `MOVEP #$00002D, X:$FFFFD0` (`XCTR`).
-2. **`seg4`**: populate vectors `P:$2A` and `P:$2E` with a port of CDJ-400's `P:$03EE..$0414` ISR reading from the CDJ-850's audio output buffer (to be located next in `cdj850_seg4`) and writing `XNADR`, `XADRA`, and `XADRB`.
-3. **Verify in emulation**: add minimal DAX `XADE`/`XBLK` interrupt support to the standalone DSP56300 harness to verify left/right samples stream cleanly to `XADRA`/`XADRB` during playback.
-4. **Repack `C850MAIN.UPD`**: check segment relocation/padding in `main_unpacked.bin` and repack with `cdj-850-emulator/scripts/firmware/c850_repack.py`.
+Both CDJ-400 and CDJ-850 store the ESAI0 TX circular output ring-buffer pointer `R0` at `X:$0000` (`M0 = $3F`, 64-word `Y:` ring buffer feeding `X:$FFFFA0`). The patch script therefore needs **zero extra RAM** and leaves the stock ESAI0 TX ISR (`P:$043E..$0454`) untouched:
+
+1. **`seg2`** (`82 -> 84` words, relocated to end of `main_unpacked.bin` via descriptor table `0x0C1C1AE8`):
+   - At `P:$0028`, `R0` already holds `$000003`. Changing `P:$002F` (`$08C417 -> $08D017`) and `P:$0030` (`$08C416 -> $08D016`) writes `$000003` to `PCRD` (`X:$FFFFD7`) and `PRRD` (`X:$FFFFD6`).
+   - Inserts `MOVEP #$00002D, X:$FFFFD0` (`$08F490 $00002D`) before `P:$004C` (`XNADR`/`XADRA` clear).
+2. **`seg4`** (`3824 -> 3847` words, relocated to end of `main_unpacked.bin`):
+   - Appends a 23-word DAX ISR at `P:$0EF0` that saves `A2/A1/A0/R0/M0`, writes `XNADR <= $000000` (valid consumer 44.1 kHz stereo LPCM), reads `(L, R) = (Y:(R0-2), Y:(R0-1))` using `M0 = $3F`, shifts each left 8 bits (16-bit → 24-bit MSB-aligned), writes `XADRA` (`X:$FFFFD2`) and `XADRB` (`X:$FFFFD3`), restores registers, and returns with `RTI`.
+   - Points unused vectors `P:$2A` (`XADE`) and `P:$2E` (`XBLK`) to `JSR P:$0EF0` (`$0BF080 $000EF0`).
+
+### Verification (1 second / 44,100 frames with simulated DAX `XBLK`/`XADE` IRQs)
+
+```text
+[DAX WR] PC=$002F  X:$FFFFD7 (PCRD ) <= $000003  (count=1)
+[DAX WR] PC=$0030  X:$FFFFD6 (PRRD ) <= $000003  (count=1)
+[DAX WR] PC=$004A  X:$FFFFD0 (XCTR ) <= $00002D  (count=1)
+=== DAX/PORT-D SUMMARY (dax_irqs=46099) ===
+  XCTR ($FFFFD0)    : 1 writes
+  XNADR ($FFFFD1)   : 46100 writes
+  XADRA ($FFFFD2)   : 46101 writes
+  XADRB ($FFFFD3)   : 46099 writes
+  nonzero XADRA=43994  nonzero XADRB=43994
+```
+
+- Analog ESAI0 TX output (`out850_stock.raw` vs. `out850_patched.raw`): **bit-for-bit identical** (`sha256: 2022414ac2e3c7f8ad58fe8b89bd329cfe353e15536958b2755fd1daaa6e154d`).
+- Remaining step for hardware: verify `IC301` pins 69 & 70 on the CDJ-850 PCB, build the 7-part output buffer from [hardware.md](hardware.md), repack `C850MAIN.UPD` with `cdj-850-emulator/scripts/firmware/c850_repack.py`, and test on physical hardware.
