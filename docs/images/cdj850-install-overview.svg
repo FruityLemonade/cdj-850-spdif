@@ -1,0 +1,91 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 410" width="860" height="410" font-family="ui-sans-serif, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">
+  <rect width="860" height="410" fill="#ffffff" rx="12"/>
+  <rect x="1" y="1" width="858" height="408" fill="none" stroke="#e0e6ed" stroke-width="2" rx="12"/>
+
+  <text x="36" y="40" font-size="22" font-weight="700" fill="#1a202c">End-to-End CDJ-850 S/PDIF Mod Overview</text>
+  <text x="36" y="63" font-size="13.5" fill="#4a5568">Software patch (USB update) + minimal 7-part output stage inside the deck</text>
+
+  <!-- Step 1: USB Stick -->
+  <g transform="translate(36, 108)">
+    <rect width="170" height="190" rx="10" fill="#ebf8ff" stroke="#3182ce" stroke-width="2"/>
+    <circle cx="24" cy="24" r="13" fill="#3182ce"/>
+    <text x="24" y="29" text-anchor="middle" font-size="13" font-weight="700" fill="#ffffff">1</text>
+    <text x="46" y="29" font-size="13" font-weight="700" fill="#1a365d">Firmware (USB)</text>
+    <!-- USB stick icon -->
+    <rect x="52" y="54" width="66" height="22" rx="3" fill="#cbd5e0" stroke="#4a5568" stroke-width="1.5"/>
+    <rect x="64" y="60" width="12" height="10" fill="#4a5568"/>
+    <rect x="94" y="60" width="12" height="10" fill="#4a5568"/>
+    <rect x="44" y="76" width="82" height="58" rx="6" fill="#2b6cb0"/>
+    <text x="85" y="103" text-anchor="middle" font-size="10.5" font-weight="700" fill="#ffffff">C850MAIN</text>
+    <text x="85" y="117" text-anchor="middle" font-size="10.5" font-weight="700" fill="#bee3f8">.UPD (v0.13)</text>
+    <text x="85" y="156" text-anchor="middle" font-size="11" fill="#2d3748">USB + RELOOP</text>
+    <text x="85" y="172" text-anchor="middle" font-size="11" fill="#4a5568">at power-on (FAT32)</text>
+  </g>
+
+  <!-- Arrow 1->2 -->
+  <line x1="206" y1="203" x2="236" y2="203" stroke="#4a5568" stroke-width="2.5"/>
+  <polygon points="242,203 232,197 232,209" fill="#4a5568"/>
+
+  <!-- Step 2: MAIN PCB IC301 -->
+  <g transform="translate(244, 108)">
+    <rect width="190" height="190" rx="10" fill="#f7fafc" stroke="#2d3748" stroke-width="2"/>
+    <circle cx="24" cy="24" r="13" fill="#2d3748"/>
+    <text x="24" y="29" text-anchor="middle" font-size="13" font-weight="700" fill="#ffffff">2</text>
+    <text x="46" y="29" font-size="13" font-weight="700" fill="#1a202c">MAIN PCB · IC301</text>
+    <!-- IC chip -->
+    <rect x="46" y="58" width="98" height="68" rx="6" fill="#2d3748"/>
+    <text x="95" y="88" text-anchor="middle" font-size="11" font-weight="700" fill="#ffffff">DSPC56371</text>
+    <text x="95" y="104" text-anchor="middle" font-size="10" fill="#cbd5e0">AF180</text>
+    <!-- Pin bullets -->
+    <text x="95" y="148" text-anchor="middle" font-size="11" font-weight="700" fill="#c62828">Pin 69 → S/PDIF OUT</text>
+    <text x="95" y="164" text-anchor="middle" font-size="11" font-weight="600" fill="#1565c0">Pin 70 ← Pin 73 (11 MHz)</text>
+    <text x="95" y="180" text-anchor="middle" font-size="10.5" fill="#4a5568">Power: V+3R3_A &amp; GND</text>
+  </g>
+
+  <!-- Arrow 2->3 -->
+  <line x1="434" y1="203" x2="464" y2="203" stroke="#c62828" stroke-width="2.5"/>
+  <polygon points="470,203 460,197 460,209" fill="#c62828"/>
+
+  <!-- Step 3: Buffer Board -->
+  <g transform="translate(472, 108)">
+    <rect width="172" height="190" rx="10" fill="#f0fff4" stroke="#2f855a" stroke-width="2"/>
+    <circle cx="24" cy="24" r="13" fill="#2f855a"/>
+    <text x="24" y="29" text-anchor="middle" font-size="13" font-weight="700" fill="#ffffff">3</text>
+    <text x="46" y="29" font-size="13" font-weight="700" fill="#22543d">Buffer Board</text>
+    <!-- Mini perfboard -->
+    <rect x="34" y="56" width="104" height="68" rx="6" fill="#276749" stroke="#22543d" stroke-width="2"/>
+    <circle cx="52" cy="74" r="4" fill="#ecc94b"/>
+    <circle cx="72" cy="74" r="4" fill="#ecc94b"/>
+    <circle cx="92" cy="74" r="4" fill="#ecc94b"/>
+    <circle cx="112" cy="74" r="4" fill="#ecc94b"/>
+    <rect x="64" y="88" width="26" height="22" rx="3" fill="#1a202c"/>
+    <text x="77" y="103" text-anchor="middle" font-size="8.5" fill="#fff">Q</text>
+    <rect x="98" y="92" width="26" height="10" rx="2" fill="#e2e8f0"/>
+    <text x="86" y="148" text-anchor="middle" font-size="11" font-weight="600" fill="#22543d">2SC2412K + 5 R + 3 C</text>
+    <text x="86" y="164" text-anchor="middle" font-size="10.5" fill="#4a5568">Matches 75 Ω coax</text>
+    <text x="86" y="180" text-anchor="middle" font-size="10.5" fill="#4a5568">Secure w/ Kapton tape</text>
+  </g>
+
+  <!-- Arrow 3->4 -->
+  <line x1="644" y1="203" x2="674" y2="203" stroke="#dd6b20" stroke-width="2.5"/>
+  <polygon points="680,203 670,197 670,209" fill="#dd6b20"/>
+
+  <!-- Step 4: Rear Panel RCA -->
+  <g transform="translate(682, 108)">
+    <rect width="142" height="190" rx="10" fill="#fffaf0" stroke="#dd6b20" stroke-width="2"/>
+    <circle cx="24" cy="24" r="13" fill="#dd6b20"/>
+    <text x="24" y="29" text-anchor="middle" font-size="13" font-weight="700" fill="#ffffff">4</text>
+    <text x="46" y="29" font-size="13" font-weight="700" fill="#7b341e">Rear Panel</text>
+    <!-- RCA jack -->
+    <circle cx="71" cy="92" r="28" fill="#ffffff" stroke="#dd6b20" stroke-width="4"/>
+    <circle cx="71" cy="92" r="10" fill="#dd6b20"/>
+    <text x="71" y="148" text-anchor="middle" font-size="11" font-weight="700" fill="#c05621">DIGITAL OUT</text>
+    <text x="71" y="164" text-anchor="middle" font-size="10.5" fill="#4a5568">Insulated RCA jack</text>
+    <text x="71" y="180" text-anchor="middle" font-size="10.5" fill="#4a5568">44.1 kHz / 24-bit</text>
+  </g>
+
+  <!-- Bottom Verification Bar -->
+  <rect x="36" y="324" width="788" height="58" rx="8" fill="#f7fafc" stroke="#cbd5e0" stroke-width="1.5"/>
+  <text x="56" y="348" font-size="13" font-weight="700" fill="#1a202c">What stays untouched:</text>
+  <text x="56" y="368" font-size="11.2" fill="#4a5568">• Stock analog RCA audio (PCM1742KE DAC) is bit-for-bit identical to stock firmware.   • All buttons, jog, USB, CD, and mods work normally.</text>
+</svg>

@@ -38,6 +38,7 @@ python3 scripts/patch_cdj850_dsp.py --main main_unpacked.bin main_unpacked_spdif
 
 ## Documentation
 
+- [docs/guide.md](docs/guide.md) — **Illustrated step-by-step guide** (firmware patching, USB flashing, IC301 pinout, buffer schematic, perfboard layout)
 - [docs/hardware.md](docs/hardware.md) — Service manual schematic comparison, DSP56371 DAX pinout, and output buffer BOM
 - [docs/dsp-firmware.md](docs/dsp-firmware.md) — CDJ-850 v1.13 vs. CDJ-400 v1.33 DSP56371 DAX analysis and patch blueprint
 

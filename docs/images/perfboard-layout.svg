@@ -1,0 +1,118 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 420" width="820" height="420" font-family="ui-sans-serif, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">
+  <rect width="820" height="420" fill="#ffffff" rx="12"/>
+  <rect x="1" y="1" width="818" height="418" fill="none" stroke="#e0e6ed" stroke-width="2" rx="12"/>
+
+  <text x="36" y="40" font-size="22" font-weight="700" fill="#1a202c">Suggested Perfboard Layout (2.54 mm Pitch, Top View)</text>
+  <text x="36" y="63" font-size="13.5" fill="#4a5568">Compact 11 × 6 hole board (~28 × 16 mm) — fits easily next to IC301 or behind the rear panel</text>
+
+  <!-- Perfboard body -->
+  <g transform="translate(150, 100)">
+    <rect x="-24" y="-22" width="568" height="270" rx="12" fill="#276749" stroke="#1c4532" stroke-width="3"/>
+
+    <!-- Solder pads grid (11 cols x 6 rows, spacing 52 x 42) -->
+    <g fill="#f6e05e" stroke="#b7791f" stroke-width="1">
+      <!-- Row 0 (V+3R3_A bus) -->
+      <circle cx="0" cy="10" r="5"/><circle cx="52" cy="10" r="5"/><circle cx="104" cy="10" r="5"/><circle cx="156" cy="10" r="5"/>
+      <circle cx="208" cy="10" r="5"/><circle cx="260" cy="10" r="5"/><circle cx="312" cy="10" r="5"/><circle cx="364" cy="10" r="5"/>
+      <circle cx="416" cy="10" r="5"/><circle cx="468" cy="10" r="5"/><circle cx="520" cy="10" r="5"/>
+      <!-- Row 1 -->
+      <circle cx="0" cy="52" r="5"/><circle cx="52" cy="52" r="5"/><circle cx="104" cy="52" r="5"/><circle cx="156" cy="52" r="5"/>
+      <circle cx="208" cy="52" r="5"/><circle cx="260" cy="52" r="5"/><circle cx="312" cy="52" r="5"/><circle cx="364" cy="52" r="5"/>
+      <circle cx="416" cy="52" r="5"/><circle cx="468" cy="52" r="5"/><circle cx="520" cy="52" r="5"/>
+      <!-- Row 2 (Signal / Base) -->
+      <circle cx="0" cy="94" r="5"/><circle cx="52" cy="94" r="5"/><circle cx="104" cy="94" r="5"/><circle cx="156" cy="94" r="5"/>
+      <circle cx="208" cy="94" r="5"/><circle cx="260" cy="94" r="5"/><circle cx="312" cy="94" r="5"/><circle cx="364" cy="94" r="5"/>
+      <circle cx="416" cy="94" r="5"/><circle cx="468" cy="94" r="5"/><circle cx="520" cy="94" r="5"/>
+      <!-- Row 3 (Emitter / Output) -->
+      <circle cx="0" cy="136" r="5"/><circle cx="52" cy="136" r="5"/><circle cx="104" cy="136" r="5"/><circle cx="156" cy="136" r="5"/>
+      <circle cx="208" cy="136" r="5"/><circle cx="260" cy="136" r="5"/><circle cx="312" cy="136" r="5"/><circle cx="364" cy="136" r="5"/>
+      <circle cx="416" cy="136" r="5"/><circle cx="468" cy="136" r="5"/><circle cx="520" cy="136" r="5"/>
+      <!-- Row 4 -->
+      <circle cx="0" cy="178" r="5"/><circle cx="52" cy="178" r="5"/><circle cx="104" cy="178" r="5"/><circle cx="156" cy="178" r="5"/>
+      <circle cx="208" cy="178" r="5"/><circle cx="260" cy="178" r="5"/><circle cx="312" cy="178" r="5"/><circle cx="364" cy="178" r="5"/>
+      <circle cx="416" cy="178" r="5"/><circle cx="468" cy="178" r="5"/><circle cx="520" cy="178" r="5"/>
+      <!-- Row 5 (GND bus) -->
+      <circle cx="0" cy="220" r="5"/><circle cx="52" cy="220" r="5"/><circle cx="104" cy="220" r="5"/><circle cx="156" cy="220" r="5"/>
+      <circle cx="208" cy="220" r="5"/><circle cx="260" cy="220" r="5"/><circle cx="312" cy="220" r="5"/><circle cx="364" cy="220" r="5"/>
+      <circle cx="416" cy="220" r="5"/><circle cx="468" cy="220" r="5"/><circle cx="520" cy="220" r="5"/>
+    </g>
+
+    <!-- Under-board rails (dashed hints) -->
+    <line x1="0" y1="10" x2="260" y2="10" stroke="#fc8181" stroke-width="4" opacity="0.65"/>
+    <line x1="0" y1="220" x2="520" y2="220" stroke="#90cdf4" stroke-width="4" opacity="0.65"/>
+
+    <!-- Components -->
+    <!-- R109 2.7k (col 0->2, row 2) -->
+    <line x1="0" y1="94" x2="104" y2="94" stroke="#e2e8f0" stroke-width="3"/>
+    <rect x="20" y="83" width="64" height="22" rx="6" fill="#d6bcfa" stroke="#553c9a" stroke-width="1.5"/>
+    <text x="52" y="98" text-anchor="middle" font-size="10.5" font-weight="700" fill="#1a202c">2.7 kΩ</text>
+
+    <!-- R144 1.8k (col 2, row 0->2) -->
+    <line x1="104" y1="10" x2="104" y2="94" stroke="#e2e8f0" stroke-width="3"/>
+    <rect x="93" y="26" width="22" height="52" rx="6" fill="#fbd38d" stroke="#c05621" stroke-width="1.5"/>
+    <text x="104" y="56" text-anchor="middle" font-size="9.5" font-weight="700" fill="#1a202c" transform="rotate(-90, 104, 56)">1.8 kΩ</text>
+
+    <!-- R145 3.9k (col 2, row 2->5) -->
+    <line x1="104" y1="94" x2="104" y2="220" stroke="#e2e8f0" stroke-width="3"/>
+    <rect x="93" y="130" width="22" height="56" rx="6" fill="#fbd38d" stroke="#c05621" stroke-width="1.5"/>
+    <text x="104" y="162" text-anchor="middle" font-size="9.5" font-weight="700" fill="#1a202c" transform="rotate(-90, 104, 162)">3.9 kΩ</text>
+
+    <!-- Jumper Base -> Q (col 2->4, row 2) -->
+    <line x1="104" y1="94" x2="208" y2="94" stroke="#f6ad55" stroke-width="3"/>
+
+    <!-- Q102 TO-92 / SOT-23 breakout (col 4, rows 1-2-3 = C-B-E) -->
+    <rect x="190" y="42" width="36" height="104" rx="14" fill="#1a202c" stroke="#cbd5e0" stroke-width="1.5"/>
+    <text x="208" y="98" text-anchor="middle" font-size="11" font-weight="700" fill="#ffffff">Q</text>
+    <text x="234" y="56" font-size="9.5" font-weight="700" fill="#feb2b2">C</text>
+    <text x="234" y="98" font-size="9.5" font-weight="700" fill="#fbd38d">B</text>
+    <text x="234" y="140" font-size="9.5" font-weight="700" fill="#9ae6b4">E</text>
+    <!-- Collector jumper to +3.3V -->
+    <line x1="208" y1="10" x2="208" y2="52" stroke="#fc8181" stroke-width="3"/>
+
+    <!-- C161 0.01uF (col 3, row 0->5? place at col 1, row 0->5) -->
+    <line x1="52" y1="10" x2="52" y2="220" stroke="#e2e8f0" stroke-width="2" stroke-dasharray="3 2"/>
+    <rect x="40" y="138" width="24" height="34" rx="4" fill="#fefcbf" stroke="#b7791f" stroke-width="1.5"/>
+    <text x="52" y="159" text-anchor="middle" font-size="8.5" font-weight="700" fill="#744210">10n</text>
+
+    <!-- C162 100uF (col 5, row 0->5) -->
+    <line x1="260" y1="10" x2="260" y2="220" stroke="#e2e8f0" stroke-width="2" stroke-dasharray="3 2"/>
+    <circle cx="260" cy="48" r="18" fill="#2b6cb0" stroke="#bee3f8" stroke-width="2"/>
+    <text x="260" y="47" text-anchor="middle" font-size="8.5" font-weight="700" fill="#ffffff">100</text>
+    <text x="260" y="57" text-anchor="middle" font-size="8" fill="#bee3f8">µF</text>
+    <text x="260" y="25" text-anchor="middle" font-size="11" font-weight="700" fill="#fc8181">+</text>
+
+    <!-- R147 220R (col 4, row 3->5) -->
+    <line x1="208" y1="136" x2="208" y2="220" stroke="#e2e8f0" stroke-width="3"/>
+    <rect x="197" y="156" width="22" height="44" rx="6" fill="#c6f6d5" stroke="#22543d" stroke-width="1.5"/>
+    <text x="208" y="182" text-anchor="middle" font-size="9.5" font-weight="700" fill="#1a202c" transform="rotate(-90, 208, 182)">220 Ω</text>
+
+    <!-- R156 68R (col 4->6, row 3) -->
+    <line x1="208" y1="136" x2="312" y2="136" stroke="#e2e8f0" stroke-width="3"/>
+    <rect x="234" y="125" width="54" height="22" rx="6" fill="#c6f6d5" stroke="#22543d" stroke-width="1.5"/>
+    <text x="261" y="140" text-anchor="middle" font-size="10.5" font-weight="700" fill="#1a202c">68 Ω</text>
+
+    <!-- C1506 0.1uF (col 6->8, row 3) -->
+    <line x1="312" y1="136" x2="416" y2="136" stroke="#e2e8f0" stroke-width="3"/>
+    <rect x="336" y="122" width="54" height="28" rx="6" fill="#fefcbf" stroke="#b7791f" stroke-width="1.5"/>
+    <text x="363" y="140" text-anchor="middle" font-size="10.5" font-weight="700" fill="#744210">0.1 µF</text>
+
+    <!-- R1517 22k (col 8, row 3->5) -->
+    <line x1="416" y1="136" x2="416" y2="220" stroke="#e2e8f0" stroke-width="3"/>
+    <rect x="405" y="156" width="22" height="44" rx="6" fill="#d6bcfa" stroke="#553c9a" stroke-width="1.5"/>
+    <text x="416" y="182" text-anchor="middle" font-size="9.5" font-weight="700" fill="#1a202c" transform="rotate(-90, 416, 182)">22 kΩ</text>
+
+    <!-- Wire out to RCA -->
+    <line x1="416" y1="136" x2="520" y2="136" stroke="#f6ad55" stroke-width="3"/>
+
+    <!-- Wire labels left -->
+    <text x="-38" y="14" text-anchor="end" font-size="12" font-weight="700" fill="#c62828">+3.3 V (V+3R3_A)</text>
+    <text x="-38" y="98" text-anchor="end" font-size="12" font-weight="700" fill="#9b2c2c">From IC301 pin 69</text>
+    <text x="-38" y="224" text-anchor="end" font-size="12" font-weight="700" fill="#1565c0">GND (digital)</text>
+
+    <!-- Wire labels right -->
+    <text x="556" y="140" font-size="12" font-weight="700" fill="#c05621">RCA center pin</text>
+    <text x="556" y="224" font-size="12" font-weight="700" fill="#1565c0">RCA shell (GND)</text>
+  </g>
+
+  <text x="36" y="396" font-size="11.5" fill="#4a5568"><tspan font-weight="700" fill="#1a202c">Pinout note:</tspan> Verify your transistor's C-B-E pinout against its datasheet before soldering (e.g. 2SC2412K SOT-23 vs. 2N3904 TO-92 differ).</text>
+</svg>
