@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 440" width="960" height="440" role="img" aria-labelledby="t d" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">
+<title id="t">How the patched DSP program feeds S/PDIF</title><desc id="d">Ring buffer with a DAC pointer X:$00 and a DAX pointer Y:$13 two frames behind. The DAX interrupt writes channel status and left and right samples.</desc>
+<defs><marker id="ai" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#1f2328"/></marker><marker id="am" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#59636e"/></marker><marker id="as" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#bc4c00"/></marker><marker id="ac" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#0969da"/></marker><marker id="an" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#1a7f37"/></marker><marker id="av" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#cf222e"/></marker></defs>
+<rect x="1" y="1" width="958" height="438" rx="10" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
+<text x="28" y="40" font-size="21" fill="#1f2328" text-anchor="start" font-weight="600">How the patched DSP program feeds S/PDIF</text>
+<text x="28" y="62" font-size="13.5" fill="#59636e" text-anchor="start">The DAC and the DAX read the same 64-word ring (Y:$0E80 to $0EBF), each with its own pointer.</text>
+<path d="M230.0 110.0L257.3 112.7L247.9 159.8L230.0 158.0Z" fill="#dafbe1" stroke="#8c959f" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M257.3 112.7L283.6 120.7L265.2 165.0L247.9 159.8Z" fill="#fff" stroke="#8c959f" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M283.6 120.7L307.8 133.6L281.1 173.5L265.2 165.0Z" fill="#ddf4ff" stroke="#8c959f" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M307.8 133.6L329.0 151.0L295.1 184.9L281.1 173.5Z" fill="#fff" stroke="#8c959f" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M329.0 151.0L346.4 172.2L306.5 198.9L295.1 184.9Z" fill="#f6f8fa" stroke="#8c959f" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M346.4 172.2L359.3 196.4L315.0 214.8L306.5 198.9Z" fill="#fff" stroke="#8c959f" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M359.3 196.4L367.3 222.7L320.2 232.1L315.0 214.8Z" fill="#f6f8fa" stroke="#8c959f" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M367.3 222.7L370.0 250.0L322.0 250.0L320.2 232.1Z" fill="#fff" stroke="#8c959f" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M370.0 250.0L367.3 277.3L320.2 267.9L322.0 250.0Z" fill="#f6f8fa" stroke="#8c959f" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M367.3 277.3L359.3 303.6L315.0 285.2L320.2 267.9Z" fill="#fff" stroke="#8c959f" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M359.3 303.6L346.4 327.8L306.5 301.1L315.0 285.2Z" fill="#f6f8fa" stroke="#8c959f" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M346.4 327.8L329.0 349.0L295.1 315.1L306.5 301.1Z" fill="#fff" stroke="#8c959f" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M329.0 349.0L307.8 366.4L281.1 326.5L295.1 315.1Z" fill="#f6f8fa" stroke="#8c959f" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M307.8 366.4L283.6 379.3L265.2 335.0L281.1 326.5Z" fill="#fff" stroke="#8c959f" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M283.6 379.3L257.3 387.3L247.9 340.2L265.2 335.0Z" fill="#f6f8fa" stroke="#8c959f" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M257.3 387.3L230.0 390.0L230.0 342.0L247.9 340.2Z" fill="#fff" stroke="#8c959f" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M230.0 390.0L202.7 387.3L212.1 340.2L230.0 342.0Z" fill="#f6f8fa" stroke="#8c959f" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M202.7 387.3L176.4 379.3L194.8 335.0L212.1 340.2Z" fill="#fff" stroke="#8c959f" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M176.4 379.3L152.2 366.4L178.9 326.5L194.8 335.0Z" fill="#f6f8fa" stroke="#8c959f" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M152.2 366.4L131.0 349.0L164.9 315.1L178.9 326.5Z" fill="#fff" stroke="#8c959f" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M131.0 349.0L113.6 327.8L153.5 301.1L164.9 315.1Z" fill="#f6f8fa" stroke="#8c959f" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M113.6 327.8L100.7 303.6L145.0 285.2L153.5 301.1Z" fill="#fff" stroke="#8c959f" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M100.7 303.6L92.7 277.3L139.8 267.9L145.0 285.2Z" fill="#f6f8fa" stroke="#8c959f" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M92.7 277.3L90.0 250.0L138.0 250.0L139.8 267.9Z" fill="#fff" stroke="#8c959f" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M90.0 250.0L92.7 222.7L139.8 232.1L138.0 250.0Z" fill="#f6f8fa" stroke="#8c959f" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M92.7 222.7L100.7 196.4L145.0 214.8L139.8 232.1Z" fill="#fff" stroke="#8c959f" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M100.7 196.4L113.6 172.2L153.5 198.9L145.0 214.8Z" fill="#f6f8fa" stroke="#8c959f" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M113.6 172.2L131.0 151.0L164.9 184.9L153.5 198.9Z" fill="#fff" stroke="#8c959f" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M131.0 151.0L152.2 133.6L178.9 173.5L164.9 184.9Z" fill="#f6f8fa" stroke="#8c959f" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M152.2 133.6L176.4 120.7L194.8 165.0L178.9 173.5Z" fill="#fff" stroke="#8c959f" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M176.4 120.7L202.7 112.7L212.1 159.8L194.8 165.0Z" fill="#f6f8fa" stroke="#8c959f" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M202.7 112.7L230.0 110.0L230.0 158.0L212.1 159.8Z" fill="#fff" stroke="#8c959f" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="230" y="232" font-size="14" fill="#1f2328" text-anchor="middle" font-weight="600">Output ring</text>
+<text x="230" y="251" font-size="12.5" fill="#59636e" text-anchor="middle">32 stereo frames</text>
+<text x="230" y="268" font-size="12.5" fill="#59636e" text-anchor="middle">24-bit, L then R</text>
+<text x="230" y="286" font-size="12" fill="#59636e" text-anchor="middle">read clockwise</text>
+<rect x="470" y="188" width="462" height="70" rx="8" fill="#fff" stroke="#0969da" stroke-width="2"/>
+<text x="486" y="211" font-size="13.5" fill="#0969da" text-anchor="start" font-weight="600">DAC interrupt (stock, unchanged)</text>
+<text x="486" y="230" font-size="12.5" fill="#1f2328" text-anchor="start">Pointer X:$00, starts at $0E84. One word per slot to TX0.</text>
+<text x="486" y="247" font-size="12.5" fill="#59636e" text-anchor="start">Priority level 2</text>
+<polyline points="470,223 420,223 420,110.76718046253359 300.93833662929165,123.76718046253359" fill="none" stroke="#0969da" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#ac)"/>
+<rect x="470" y="84" width="462" height="92" rx="8" fill="#dafbe1" stroke="#1a7f37" stroke-width="2"/>
+<text x="486" y="107" font-size="13.5" fill="#1a7f37" text-anchor="start" font-weight="600">DAX interrupt (added at P:$00E0)</text>
+<text x="486" y="126" font-size="12.5" fill="#1f2328" text-anchor="start">Pointer Y:$13, starts at $0E80, two frames behind the DAC.</text>
+<text x="486" y="143" font-size="12.5" fill="#1f2328" text-anchor="start">Writes status to XNADR, L to XADRA, R to XADRB, once per frame.</text>
+<text x="486" y="162" font-size="12.5" fill="#59636e" text-anchor="start">Priority level 0, so it never delays the DAC</text>
+<polyline points="470,96 243.9184339267976,96 243.9184339267976,105.68376881254804" fill="none" stroke="#1a7f37" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#an)"/>
+<rect x="470" y="272" width="462" height="140" rx="8" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.2"/>
+<text x="486" y="295" font-size="13.5" fill="#1f2328" text-anchor="start" font-weight="600">What the patch switches on</text>
+<text x="486" y="317" font-size="12.5" fill="#1f2328" text-anchor="start" font-weight="600">PCRD, PRRD = 3</text>
+<text x="610" y="317" font-size="12.5" fill="#1f2328" text-anchor="start">pins 69 and 70 belong to the DAX</text>
+<text x="486" y="337" font-size="12.5" fill="#1f2328" text-anchor="start" font-weight="600">XCTR = $2D</text>
+<text x="610" y="337" font-size="12.5" fill="#1f2328" text-anchor="start">clock from pin 70 at 256 fs, both interrupts on</text>
+<text x="486" y="357" font-size="12.5" fill="#1f2328" text-anchor="start" font-weight="600">IPRP = $43</text>
+<text x="610" y="357" font-size="12.5" fill="#1f2328" text-anchor="start">lets the DAX interrupts through</text>
+<text x="486" y="377" font-size="12.5" fill="#1f2328" text-anchor="start" font-weight="600">Vector P:$2A</text>
+<text x="610" y="377" font-size="12.5" fill="#1f2328" text-anchor="start">new status block, every 192 frames</text>
+<text x="486" y="397" font-size="12.5" fill="#1f2328" text-anchor="start" font-weight="600">Vector P:$2E</text>
+<text x="610" y="397" font-size="12.5" fill="#1f2328" text-anchor="start">the other 191 frames</text>
+</svg>

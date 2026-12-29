@@ -1,20 +1,24 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-2.0-or-later
-"""Patch the Pioneer CDJ-850 v1.13 DSP56371 segments (seg2 + seg4) to enable
-the built-in DAX S/PDIF (IEC 60958) transmitter on pin 69 (ADO_PD1), clocked
-by pin 70 (ACI_PD0) <- pin 73 (HCKT_PC5, 11.2896 MHz).
+"""Patch the Pioneer CDJ-850 v1.13 DSP56371 program (seg2 + seg4) to enable the
+built-in DAX S/PDIF (IEC 60958) transmitter on pin 69 (ADO_PD1), clocked by
+pin 70 (ACI_PD0) <- pin 73 (HCKT_PC5, 11.2896 MHz).
 
-No proprietary firmware bytes are stored in this script; it operates on a
-user-supplied `main_unpacked.bin` produced by cdj-850-emulator's
+Every edit is made in place: no segment grows or moves, so the image keeps its
+size. Do not append data to the image instead. MAIN zeroes 0x0C1E27E0..0x0DDEFA20
+at start-up, which includes the end of the unpacked image, before it uploads the
+DSP program.
+
+No proprietary firmware is stored in this script; it operates on a user-supplied
+`main_unpacked.bin` produced by cdj-850-emulator's
 `scripts/firmware/prepare_firmware.sh --model cdj850`.
 
 Usage:
+  # Patch a full CDJ-850 v1.13 main_unpacked.bin:
+  python3 scripts/patch_cdj850_dsp.py --main <main_unpacked.bin> <out_main.bin>
+
   # Patch extracted segment files (for standalone DSP core testing):
   python3 scripts/patch_cdj850_dsp.py --segments <indir> <outdir>
-
-  # Patch a full CDJ-850 v1.13 main_unpacked.bin (relocates seg2 & seg4 past
-  # the end of the image and updates the DSP boot descriptor table):
-  python3 scripts/patch_cdj850_dsp.py --main <main_unpacked.bin> <out_main.bin>
 """
 import argparse
 import os
@@ -23,47 +27,81 @@ import sys
 
 # CDJ-850 v1.13 SDRAM base and DSP boot descriptor table (from cdj-850-emulator)
 SDRAM_BASE = 0x0C000000
-DESC_TABLE_VA = 0x0C1C1AE8  # 4 x {u32 be ptr, u32 be expected_dreq}
+DESC_TABLE_VA = 0x0C1C1AE8  # 4 x {u32 be ptr, 4 bytes: expected DSPDREQ level}
 
-# Expected stock segment locations & word counts for CDJ-850 v1.13
-STOCK_SEG2_VA = 0x0C155B49
-STOCK_SEG2_WORDS = 82
-STOCK_SEG4_VA = 0x0C1566CB
-STOCK_SEG4_WORDS = 3824
+# Stock segment locations and word counts for CDJ-850 v1.13
+STOCK = {
+    2: (0x0C155B49, 82),
+    4: (0x0C1566CB, 3824),
+}
 
-# DSP56371 DAX / Port D peripheral addresses
-# XCTR  = X:$FFFFD0 = 0x00002D (XSB=1, XCS=01 [ACI], XBIE=1, XUIE=0, XDIE=1)
-# XNADR = X:$FFFFD1 = 0x000000 (V=0 valid audio, U=0, C=0 consumer LPCM)
-# XADRA = X:$FFFFD2 (24-bit MSB-aligned left sample)
-# XADRB = X:$FFFFD3 (24-bit MSB-aligned right sample)
-# PRRD  = X:$FFFFD6 = 0x000003
-# PCRD  = X:$FFFFD7 = 0x000003 (mux pin 69 ADO_PD1 & pin 70 ACI_PD0 to DAX)
+# DSP56371 DAX / Port D peripheral registers
+#   XCTR  X:$FFFFD0  control: XSB, XCS1:0, XBIE, XUIE, XDIE (bits 5..0)
+#   XNADR X:$FFFFD1  non-audio data: channel status is bit 12 (A) and bit 15 (B)
+#   XADRA X:$FFFFD2  left sample, 24-bit MSB-aligned
+#   XADRB X:$FFFFD3  right sample, 24-bit MSB-aligned
+#   PRRD  X:$FFFFD6, PCRD X:$FFFFD7  Port D pin direction / function
+#   IPRP  X:$FFFFFE  peripheral interrupt priority: ESAI bits 1:0, DAX bits 7:6
 
-DAX_ISR_WORDS = [
-    0x5A5E00,  # move  A2, -(R6)
-    0x5C5E00,  # move  A1, -(R6)
-    0x585E00,  # move  A0, -(R6)
-    0x685E00,  # move  R0, -(R6)
-    0x055E60,  # movec M0, -(R6)
-    0x053FA0,  # movec #$3F, M0          ; 64-word circular Y: DAC output buffer
-    0x608000,  # move  X:$0000, R0       ; read current ESAI0 TX ring pointer
-    0x08F491,  # movep #$000000, X:XNADR ; valid consumer 44.1 kHz stereo LPCM
-    0x000000,  #
-    0x5ED000,  # move  Y:(R0)-, A        ; step R0 back to R (most recent slot)
-    0x5ED000,  # move  Y:(R0)-, A        ; step R0 back to L (pair start)
-    0x5ED800,  # move  Y:(R0)+, A        ; read L sample into A
-    0x0C1D10,  # shift L left 8 bits (16-bit -> 24-bit MSB-aligned)
-    0x08CE12,  # movep A, X:XADRA        ; emit left channel to DAX
-    0x5ED800,  # move  Y:(R0)+, A        ; read R sample into A
-    0x0C1D10,  # shift R left 8 bits (16-bit -> 24-bit MSB-aligned)
-    0x08CE13,  # movep A, X:XADRB        ; emit right channel to DAX
-    0x05FE60,  # movec (R6)+, M0
-    0x68FE00,  # move  (R6)+, R0
-    0x58FE00,  # move  (R6)+, A0
-    0x5CFE00,  # move  (R6)+, A1
-    0x5AFE00,  # move  (R6)+, A2
-    0x000004,  # rti
+# The DAX handler goes into the zero-filled part of seg4's vector table
+# (P:$0080..$00FD). cdj-850-mods' `dsp_probe` starts at P:$0080, so stay clear.
+ISR_BASE = 0x00E0
+ISR_BLOCK = ISR_BASE        # DAX block transferred (P:$2A)
+ISR_DATA = ISR_BASE + 3     # DAX audio data empty (P:$2E)
+
+# seg3 (identical on the CDJ-400) already sets up what the handler needs, and
+# nothing else in the CDJ-850 program reads or writes the first two:
+#   Y:$13  DAX read pointer into the 64-word output ring at Y:$0E80, starting
+#          4 words (2 frames) behind the DAC pointer in X:$00
+#   Y:$1F  channel status shift register
+#   Y:$14  first 24 channel status bits, sent MSB first; kept up to date by the
+#          stock program from the command word MAIN sends
+DAX_ISR = [
+    0x5C5E00,                    # block: move  a1,y:(r6)+
+    0x5C9400,                    #        move  y:$14,a1      ; restart channel status
+    0x0C0000 | (ISR_BASE + 5),   #        jmp   send
+    0x5C5E00,                    # data:  move  a1,y:(r6)+
+    0x5C9F00,                    #        move  y:$1f,a1      ; continue channel status
+    0x695E00,                    # send:  move  r1,y:(r6)+
+    0x055E61,                    #        movec m1,y:(r6)+
+    0x053FA1,                    #        movec #$3f,m1       ; 64-word circular buffer
+    0x699300,                    #        move  y:$13,r1
+    0x200033,                    #        lsl   a             ; next status bit -> carry
+    0x5C1F00,                    #        move  a1,y:$1f
+    0x2C0000,                    #        move  #$00,a1
+    0x0E0000 | (ISR_BASE + 15),  #        jcc   write
+    0x54F400, 0x009000,          #        move  #$009000,a1   ; C = 1 on both channels
+    0x08CC11,                    # write: movep a1,x:XNADR
+    0x08D9D2,                    #        movep y:(r1)+,x:XADRA
+    0x08D9D3,                    #        movep y:(r1)+,x:XADRB
+    0x691300,                    #        move  r1,y:$13
+    0x05FE61,                    #        movec y:-(r6),m1
+    0x69FE00,                    #        move  y:-(r6),r1
+    0x5CFE00,                    #        move  y:-(r6),a1
+    0x000004,                    #        rti
 ]
+
+# segment -> [(P address, stock words, new words, what)]
+EDITS = {
+    2: [
+        # r0 holds $000003 here (loaded at P:$0028); stock writes x0 = 0.
+        (0x28, [0x300300], [0x300300], "r0 = $000003 (checked only)"),
+        (0x2F, [0x08C417], [0x08D017], "PCRD = $000003 (pins 69/70 to the DAX)"),
+        (0x30, [0x08C416], [0x08D016], "PRRD = $000003"),
+        (0x4C, [0x08CF11], [0x08CF11], "XNADR = 0 (checked only)"),
+        # Stock clears XADRA twice here. The CDJ-400 has XCTR = $2D nearby.
+        (0x4D, [0x08C412, 0x08CE12], [0x08F490, 0x00002D],
+         "XCTR = $00002D (clock ACI at 256 fs, block + data interrupts on)"),
+    ],
+    4: [
+        (0x2A, [0x0D00FF, 0x000000], [0x0BF080, ISR_BLOCK], "DAX block vector"),
+        (0x2E, [0x0D00FF, 0x000000], [0x0BF080, ISR_DATA], "DAX data vector"),
+        (ISR_BASE, [0] * len(DAX_ISR), DAX_ISR, "DAX handler"),
+        # Without this the DAX interrupts stay disabled.
+        (0x0EBE, [0x08F4BE, 0x000003], [0x08F4BE, 0x000043],
+         "IPRP = $000043 (DAX interrupts on, priority level 0)"),
+    ],
+}
 
 
 def parse_frame(data):
@@ -83,122 +121,102 @@ def build_frame(dest, words):
     out.extend(len(words).to_bytes(3, "big"))
     out.extend(dest.to_bytes(3, "big"))
     for w in words:
-        out.extend((w & 0xFFFFFF).to_bytes(3, "big"))
+        out.extend(w.to_bytes(3, "big"))
     return bytes(out)
 
 
-def patch_seg2(dest, words):
-    if dest != 0 or len(words) != STOCK_SEG2_WORDS:
+def patch_segment(seg, frame):
+    """Return the patched frame of segment 2 or 4, the same length as the stock one."""
+    dest, words = parse_frame(frame)
+    want = STOCK[seg][1]
+    if dest != 0 or len(words) != want:
         raise ValueError(
-            f"unexpected seg2: dest=P:${dest:04X} len={len(words)} "
-            f"(expected dest=P:$0000 len={STOCK_SEG2_WORDS})"
+            f"unexpected seg{seg}: dest=P:${dest:04X} len={len(words)} "
+            f"(expected dest=P:$0000 len={want})"
         )
-    w = list(words)
-    # At P:$0028, R0 is already loaded with $000003.
-    if w[0x28] != 0x300300:
-        raise ValueError(f"seg2 P:$0028 unexpected opcode ${w[0x28]:06X}")
-    if w[0x2F] != 0x08C417 or w[0x30] != 0x08C416:
-        raise ValueError(
-            f"seg2 P:$002F/0030 unexpected opcodes ${w[0x2F]:06X}/${w[0x30]:06X}"
-        )
-    # Switch PCRD ($FFFFD7) and PRRD ($FFFFD6) source from X0 (0) to R0 (3).
-    w[0x2F] = 0x08D017  # movep R0, X:PCRD  ($000003 -> enable ADO_PD1 & ACI_PD0)
-    w[0x30] = 0x08D016  # movep R0, X:PRRD  ($000003)
-
-    # Insert MOVEP #$00002D, X:XCTR right before P:$004C (XNADR/XADRA clear).
-    if w[0x4C] != 0x08CF11:
-        raise ValueError(f"seg2 P:$004C unexpected opcode ${w[0x4C]:06X}")
-    w[0x4C:0x4C] = [0x08F490, 0x00002D]
-    return build_frame(dest, w)
-
-
-def patch_seg4(dest, words):
-    if dest != 0 or len(words) != STOCK_SEG4_WORDS:
-        raise ValueError(
-            f"unexpected seg4: dest=P:${dest:04X} len={len(words)} "
-            f"(expected dest=P:$0000 len={STOCK_SEG4_WORDS})"
-        )
-    w = list(words)
-    # Verify both DAX interrupt vector slots are unused stock stubs.
-    for vec in (0x2A, 0x2E):
-        if (w[vec], w[vec + 1]) != (0x0D00FF, 0x000000):
+    for addr, old, new, what in EDITS[seg]:
+        have = words[addr : addr + len(old)]
+        if have != old:
             raise ValueError(
-                f"seg4 vector P:${vec:02X} not unused: "
-                f"(${w[vec]:06X}, ${w[vec + 1]:06X})"
+                f"seg{seg} P:${addr:04X} is not stock v1.13 ({what}): "
+                f"found {' '.join(f'${w:06X}' for w in have[:4])}"
             )
-    isr_pc = len(w)
-    w.extend(DAX_ISR_WORDS)
-    # Point both P:$2A (XADE empty) and P:$2E (XBLK block) to our DAX ISR.
-    w[0x2A] = 0x0BF080  # jsr long
-    w[0x2B] = isr_pc
-    w[0x2E] = 0x0BF080  # jsr long
-    w[0x2F] = isr_pc
-    return build_frame(dest, w)
+        words[addr : addr + len(new)] = new
+    return build_frame(dest, words)
+
+
+def report(seg):
+    for addr, old, new, what in EDITS[seg]:
+        if old != new:
+            print(f"  seg{seg} P:${addr:04X}  {len(new):2d} word(s)  {what}")
+
+
+def read_file(path):
+    with open(path, "rb") as f:
+        return f.read()
+
+
+def write_file(path, data):
+    with open(path, "wb") as f:
+        f.write(data)
 
 
 def cmd_segments(indir, outdir):
+    # Patch everything before writing anything, so a bad input leaves no output.
+    out = {}
+    for seg in (1, 2, 3, 4):
+        name = f"cdj850_seg{seg}.frame"
+        raw = read_file(os.path.join(indir, name))
+        out[name] = patch_segment(seg, raw) if seg in EDITS else raw
     os.makedirs(outdir, exist_ok=True)
-    for i in (1, 2, 3, 4):
-        raw = open(os.path.join(indir, f"cdj850_seg{i}.frame"), "rb").read()
-        if i == 2:
-            dest, words = parse_frame(raw)
-            out = patch_seg2(dest, words)
-            print(f"seg2: {len(words)} -> {len(words) + 2} words (PCRD/PRRD=3, XCTR=$2D)")
-        elif i == 4:
-            dest, words = parse_frame(raw)
-            out = patch_seg4(dest, words)
-            print(f"seg4: {len(words)} -> {len(words) + len(DAX_ISR_WORDS)} words (DAX ISR @ P:${len(words):04X})")
-        else:
-            out = raw
-        open(os.path.join(outdir, f"cdj850_seg{i}.frame"), "wb").write(out)
+    for name, data in out.items():
+        write_file(os.path.join(outdir, name), data)
+    print(f"wrote 4 segments to {outdir}")
+    for seg in EDITS:
+        report(seg)
+
+
+def patch_main(data):
+    """Return a patched copy of a v1.13 main_unpacked.bin image (same size)."""
+    data = bytearray(data)
+    table = DESC_TABLE_VA - SDRAM_BASE
+    if len(data) < table + 32:
+        raise ValueError("image too short for a CDJ-850 v1.13 main_unpacked.bin")
+    for seg, (va, count) in STOCK.items():
+        (ptr,) = struct.unpack_from(">I", data, table + 8 * (seg - 1))
+        if ptr != va:
+            raise ValueError(
+                f"unexpected seg{seg} pointer 0x{ptr:08X} (expected 0x{va:08X}); "
+                "is this a stock v1.13 main_unpacked.bin?"
+            )
+        off = va - SDRAM_BASE
+        size = 6 + 3 * count
+        data[off : off + size] = patch_segment(seg, bytes(data[off : off + size]))
+    return bytes(data)
 
 
 def cmd_main(inpath, outpath):
-    data = bytearray(open(inpath, "rb").read())
-    desc_off = DESC_TABLE_VA - SDRAM_BASE
-
-    ptr2, dreq2 = struct.unpack_from(">II", data, desc_off + 8)
-    ptr4, dreq4 = struct.unpack_from(">II", data, desc_off + 24)
-    if ptr2 != STOCK_SEG2_VA or ptr4 != STOCK_SEG4_VA:
-        raise ValueError(
-            f"unexpected DSP descriptor pointers: seg2=0x{ptr2:08X} seg4=0x{ptr4:08X}"
-        )
-
-    dest2, words2 = parse_frame(data[ptr2 - SDRAM_BASE :])
-    dest4, words4 = parse_frame(data[ptr4 - SDRAM_BASE :])
-    new_seg2 = patch_seg2(dest2, words2)
-    new_seg4 = patch_seg4(dest4, words4)
-
-    # Append relocated segments past the end of main_unpacked.bin (4-byte aligned).
-    while len(data) % 4 != 0:
-        data.append(0)
-    new_seg2_va = SDRAM_BASE + len(data)
-    data.extend(new_seg2)
-    while len(data) % 4 != 0:
-        data.append(0)
-    new_seg4_va = SDRAM_BASE + len(data)
-    data.extend(new_seg4)
-
-    # Update descriptor pointers (keep expected DSPDREQ levels intact).
-    struct.pack_into(">II", data, desc_off + 8, new_seg2_va, dreq2)
-    struct.pack_into(">II", data, desc_off + 24, new_seg4_va, dreq4)
-
-    open(outpath, "wb").write(data)
-    print(f"wrote {outpath} ({len(data)} bytes)")
-    print(f"  seg2 relocated: 0x{ptr2:08X} -> 0x{new_seg2_va:08X} ({len(new_seg2)} bytes)")
-    print(f"  seg4 relocated: 0x{ptr4:08X} -> 0x{new_seg4_va:08X} ({len(new_seg4)} bytes)")
+    out = patch_main(read_file(inpath))
+    write_file(outpath, out)
+    print(f"wrote {outpath} ({len(out)} bytes, same size as the input)")
+    for seg in EDITS:
+        report(seg)
 
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description="Patch CDJ-850 v1.13 DSP56371 segments to enable DAX S/PDIF")
     g = ap.add_mutually_exclusive_group(required=True)
-    g.add_argument("--segments", nargs=2, metavar=("INDIR", "OUTDIR"), help="Patch extracted cdj850_segN.frame files")
-    g.add_argument("--main", nargs=2, metavar=("IN_BIN", "OUT_BIN"), help="Patch main_unpacked.bin and relocate seg2/seg4")
+    g.add_argument("--segments", nargs=2, metavar=("INDIR", "OUTDIR"), help="patch extracted cdj850_segN.frame files")
+    g.add_argument("--main", nargs=2, metavar=("IN_BIN", "OUT_BIN"), help="patch main_unpacked.bin in place (same size)")
     args = ap.parse_args(argv)
-    if args.segments:
-        cmd_segments(*args.segments)
-    else:
-        cmd_main(*args.main)
+    try:
+        if args.segments:
+            cmd_segments(*args.segments)
+        else:
+            cmd_main(*args.main)
+    except (OSError, ValueError) as e:
+        print(f"patch_cdj850_dsp: {e}", file=sys.stderr)
+        return 1
     return 0
 
 
