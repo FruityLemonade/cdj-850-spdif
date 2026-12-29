@@ -1,58 +1,60 @@
-# Hardware: DSP56371 DAX Pinout & Output Stage
+# Hardware: DSP pins and output stage
 
-Findings verified from the official Pioneer service manuals and the NXP `DSP56371` datasheet / user manual (`DSP56371UM.pdf`).
+Circuit details come from the Pioneer service manuals named below. Register details come from the NXP DSP56371 user manual (`DSP56371UM.pdf`).
 
-## DSP56371 (`DSPC56371AF180`, LQFP-80) pins
+## DSP56371 pins (`DSPC56371AF180`, LQFP-80)
 
 | Pin | Name | Direction | Function |
 | --- | --- | --- | --- |
-| **69** | `ADO_PD1` | Output | DAX digital audio output (AES/EBU, CP-340, S/PDIF / IEC 60958) |
-| **70** | `ACI_PD0` | Input | DAX external audio clock input *(misprinted as `ADI_PD0` in CDJ-800MK2 table)* |
-| **73** | `HCKT_PC5` | Output | ESAI0 TX master clock (`CLK_DAC11M` / `DAC11M`, 11.2896 MHz = 256 × 44.1 kHz) |
+| **69** | `ADO_PD1` | Output | DAX digital audio output (S/PDIF, AES/EBU) |
+| **70** | `ACI_PD0` | Input | DAX audio clock input *(misprinted as `ADI_PD0` in the CDJ-800MK2 table)* |
+| **73** | `HCKT_PC5` | Output | DAC master clock (`CLK_DAC11M`), 11.2896 MHz = 256 × 44.1 kHz |
 
-Both the CDJ-400 and CDJ-800MK2 loop **pin 73 (`HCKT_PC5`)** directly back into **pin 70 (`ACI_PD0`)** alongside feeding the DAC's `MCLK`.
+The package is 14 × 14 mm with **0.65 mm** pin pitch. The [pinout drawing](images/dsp56371-pinout.svg) shows where the pins sit.
 
-After hardware reset, `ADO_PD1` and `ACI_PD0` default to disconnected/GPIO until the DSP firmware configures `PCRD` (`X:$FFFFD7`) and `PRRD` (`X:$FFFFD6`).
+The CDJ-400 and CDJ-800MK2 connect pin 73 straight to pin 70 as well as to the DAC's clock input.
 
-## CDJ-400 vs. CDJ-800MK2 reference circuit
+Pins 69 and 70 are inactive until the DSP program assigns them to the DAX through `PCRD` (`X:$FFFFD7`) and `PRRD` (`X:$FFFFD6`). Stock CDJ-850 firmware writes 0 to both, so they stay inactive.
 
-Neither deck uses an external S/PDIF transmitter IC or a pulse transformer. Both use the same single-transistor NPN emitter-follower buffer and AC coupling into an RCA jack:
+## Reference circuits
+
+Both decks use one NPN emitter follower and a coupling capacitor, with no S/PDIF chip and no transformer:
 
 | Stage | CDJ-400 (`RRV3679` p. 50, 59) | CDJ-800MK2 (`RRV3364` p. 30–31, 35) |
 | --- | --- | --- |
-| Series resistor from pin 69 | `R109` = `2.7 kΩ` | `R748` = `2.2 kΩ` |
-| Buffer transistor | `Q102` = `2SC2412K(RS)` | `Q707` = `2SC2412K(RS)-TLB` |
-| Buffer supply | `V+3R3` (3.3 V) | `V5DAC` (5 V) |
-| Supply decoupling | `C161` `0.01 µF` + `C162` `100 µF/6.3 V` | `C743` `0.01 µF` |
-| Base bias divider | `R144` = `1.8 kΩ` (to `V+3R3`), `R145` = `3.9 kΩ` (to `GNDD`) | `R733` = `1.8 kΩ` (to `V5DAC`), `R734` = `3.9 kΩ` (to `GNDD`) |
-| Emitter resistor | `R147` = `220 Ω` (to `GNDD`) | `R735` = `220 Ω` (to `GNDD`) |
-| Series output resistor | `R156` = `68 Ω` | `R736` = `68 Ω` |
-| DC-blocking capacitor | `C1506` = `0.1 µF` | `C809` = `0.1 µF` |
-| Output pulldown | `R1517` = `22 kΩ` | `R821` = `22 kΩ` (`R820` = `0 Ω`) |
-| ESD protection | `D1509` = `NNCD6.2MF` (6.2 V TVS) | None |
-| Output connector | `JA1503` (`DKB1089-A`, RCA) | `JA802` (`PKB1033-`, RCA) |
+| Series resistor from pin 69 | `R109` 2.7 kΩ | `R748` 2.2 kΩ |
+| Transistor | `Q102` 2SC2412K | `Q707` 2SC2412K |
+| Supply | `V+3R3` (3.3 V) | `V5DAC` (5 V) |
+| Supply decoupling | `C161` 0.01 µF, `C162` 100 µF 6.3 V | `C743` 0.01 µF |
+| Base bias, to supply | `R144` 1.8 kΩ | `R733` 1.8 kΩ |
+| Base bias, to ground | `R145` 3.9 kΩ | `R734` 3.9 kΩ |
+| Emitter resistor | `R147` 220 Ω | `R735` 220 Ω |
+| Series output resistor | `R156` 68 Ω | `R736` 68 Ω |
+| Coupling capacitor | `C1506` 0.1 µF | `C809` 0.1 µF |
+| Output pulldown | `R1517` 22 kΩ | `R821` 22 kΩ (`R820` 0 Ω in series) |
+| ESD protection | `D1509` NNCD6.2MF | none |
+| Jack | `JA1503` (`DKB1089-A`) | `JA802` (`PKB1033-`) |
 
-### Signal flow
+This project uses the CDJ-400 version, because the CDJ-850 has the same 3.3 V rail for its DSP:
 
-```text
-DSP56371 pin 73 (HCKT_PC5, 11.2896 MHz) ──┬──> DAC MCLK (PCM1742KE pin 16)
-                                           └──> DSP56371 pin 70 (ACI_PD0)
+![Output buffer schematic with expected levels](images/spdif-buffer-schematic.svg)
 
-DSP56371 pin 69 (ADO_PD1) ──[2.7 kΩ]──┬──> Q (2SC2412K) base
-                                      ├──[1.8 kΩ]── V+3R3 (or +5 V)
-                                      └──[3.9 kΩ]── GND
+### Do the levels add up?
 
-Q collector ── V+3R3 (decoupled with 0.01 µF + 100 µF to GND)
-Q emitter   ──┬──[220 Ω]── GND
-              └──[68 Ω]──[0.1 µF]──┬──[22 kΩ]── GND
-                                   ├──[6.2 V TVS]── GND  (optional, CDJ-400)
-                                   └──> RCA jack center pin
-```
+Calculated from the CDJ-400 values, with a 3.3 V swing on pin 69:
 
-> **Note:** A 1:1 S/PDIF pulse transformer (e.g., PE-65612 / SC947) can optionally be added between the series resistor / AC-coupling cap and the RCA jack for galvanic isolation and ground-loop immunity.
+- **Base:** the three resistors divide the swing down to 1.55 V (low) and 2.58 V (high), about 1.03 Vpp.
+- **Output impedance:** 68 Ω plus roughly 8 Ω from the transistor, close to the 75 Ω that coax needs.
+- **At the jack:** about 1.0 Vpp open and about 0.5 Vpp into 75 Ω, which is the consumer S/PDIF level.
 
-## Checks needed on the CDJ-850 (`RRV4128` p. 68–75)
+The CDJ-800MK2 values give about 0.6 Vpp into 75 Ω from its 5 V supply. Do not mix the two columns.
 
-1. Confirm what is connected to `IC301` **pin 69 (`ADO_PD1`)** (NC, pulled low, or tied to GND).
-2. Confirm whether `IC301` **pin 70 (`ACI_PD0`)** is already tied to **pin 73 (`HCKT_PC5` / `CLK_DAC11M`)** — if not, add a short jumper between pin 70 and pin 73.
-3. Choose a clean supply rail for the buffer (`V+3R3_A` to match CDJ-400, or `V+5_A` to match CDJ-800MK2).
+### Isolation transformer (optional)
+
+A 1:1 S/PDIF pulse transformer (such as `PE-65612`) breaks ground loops. Connect the primary between the buffer's OUT and GND, and the secondary between the RCA centre and shell. The shell must then **not** touch the deck's ground or chassis.
+
+## Still to check on a CDJ-850 (`RRV4128` p. 68–75)
+
+1. **Pin 69:** it must not be tied to ground or a supply. The patch turns it into an output, so a tied pin would be a short.
+2. **Pin 70:** is it already connected to pin 73? If not, is it unconnected? Unused inputs are often grounded, and a jumper from a grounded pin 70 to pin 73 would short the clock that runs the DAC.
+3. **Supply:** find a `V+3R3_A` point near `IC301` for the buffer. It draws roughly 10 to 15 mA.

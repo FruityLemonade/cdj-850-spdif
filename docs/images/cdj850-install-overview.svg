@@ -1,91 +1,65 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 410" width="860" height="410" font-family="ui-sans-serif, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">
-  <rect width="860" height="410" fill="#ffffff" rx="12"/>
-  <rect x="1" y="1" width="858" height="408" fill="none" stroke="#e0e6ed" stroke-width="2" rx="12"/>
-
-  <text x="36" y="40" font-size="22" font-weight="700" fill="#1a202c">End-to-End CDJ-850 S/PDIF Mod Overview</text>
-  <text x="36" y="63" font-size="13.5" fill="#4a5568">Software patch (USB update) + minimal 7-part output stage inside the deck</text>
-
-  <!-- Step 1: USB Stick -->
-  <g transform="translate(36, 108)">
-    <rect width="170" height="190" rx="10" fill="#ebf8ff" stroke="#3182ce" stroke-width="2"/>
-    <circle cx="24" cy="24" r="13" fill="#3182ce"/>
-    <text x="24" y="29" text-anchor="middle" font-size="13" font-weight="700" fill="#ffffff">1</text>
-    <text x="46" y="29" font-size="13" font-weight="700" fill="#1a365d">Firmware (USB)</text>
-    <!-- USB stick icon -->
-    <rect x="52" y="54" width="66" height="22" rx="3" fill="#cbd5e0" stroke="#4a5568" stroke-width="1.5"/>
-    <rect x="64" y="60" width="12" height="10" fill="#4a5568"/>
-    <rect x="94" y="60" width="12" height="10" fill="#4a5568"/>
-    <rect x="44" y="76" width="82" height="58" rx="6" fill="#2b6cb0"/>
-    <text x="85" y="103" text-anchor="middle" font-size="10.5" font-weight="700" fill="#ffffff">C850MAIN</text>
-    <text x="85" y="117" text-anchor="middle" font-size="10.5" font-weight="700" fill="#bee3f8">.UPD (v0.13)</text>
-    <text x="85" y="156" text-anchor="middle" font-size="11" fill="#2d3748">USB + RELOOP</text>
-    <text x="85" y="172" text-anchor="middle" font-size="11" fill="#4a5568">at power-on (FAT32)</text>
-  </g>
-
-  <!-- Arrow 1->2 -->
-  <line x1="206" y1="203" x2="236" y2="203" stroke="#4a5568" stroke-width="2.5"/>
-  <polygon points="242,203 232,197 232,209" fill="#4a5568"/>
-
-  <!-- Step 2: MAIN PCB IC301 -->
-  <g transform="translate(244, 108)">
-    <rect width="190" height="190" rx="10" fill="#f7fafc" stroke="#2d3748" stroke-width="2"/>
-    <circle cx="24" cy="24" r="13" fill="#2d3748"/>
-    <text x="24" y="29" text-anchor="middle" font-size="13" font-weight="700" fill="#ffffff">2</text>
-    <text x="46" y="29" font-size="13" font-weight="700" fill="#1a202c">MAIN PCB · IC301</text>
-    <!-- IC chip -->
-    <rect x="46" y="58" width="98" height="68" rx="6" fill="#2d3748"/>
-    <text x="95" y="88" text-anchor="middle" font-size="11" font-weight="700" fill="#ffffff">DSPC56371</text>
-    <text x="95" y="104" text-anchor="middle" font-size="10" fill="#cbd5e0">AF180</text>
-    <!-- Pin bullets -->
-    <text x="95" y="148" text-anchor="middle" font-size="11" font-weight="700" fill="#c62828">Pin 69 → S/PDIF OUT</text>
-    <text x="95" y="164" text-anchor="middle" font-size="11" font-weight="600" fill="#1565c0">Pin 70 ← Pin 73 (11 MHz)</text>
-    <text x="95" y="180" text-anchor="middle" font-size="10.5" fill="#4a5568">Power: V+3R3_A &amp; GND</text>
-  </g>
-
-  <!-- Arrow 2->3 -->
-  <line x1="434" y1="203" x2="464" y2="203" stroke="#c62828" stroke-width="2.5"/>
-  <polygon points="470,203 460,197 460,209" fill="#c62828"/>
-
-  <!-- Step 3: Buffer Board -->
-  <g transform="translate(472, 108)">
-    <rect width="172" height="190" rx="10" fill="#f0fff4" stroke="#2f855a" stroke-width="2"/>
-    <circle cx="24" cy="24" r="13" fill="#2f855a"/>
-    <text x="24" y="29" text-anchor="middle" font-size="13" font-weight="700" fill="#ffffff">3</text>
-    <text x="46" y="29" font-size="13" font-weight="700" fill="#22543d">Buffer Board</text>
-    <!-- Mini perfboard -->
-    <rect x="34" y="56" width="104" height="68" rx="6" fill="#276749" stroke="#22543d" stroke-width="2"/>
-    <circle cx="52" cy="74" r="4" fill="#ecc94b"/>
-    <circle cx="72" cy="74" r="4" fill="#ecc94b"/>
-    <circle cx="92" cy="74" r="4" fill="#ecc94b"/>
-    <circle cx="112" cy="74" r="4" fill="#ecc94b"/>
-    <rect x="64" y="88" width="26" height="22" rx="3" fill="#1a202c"/>
-    <text x="77" y="103" text-anchor="middle" font-size="8.5" fill="#fff">Q</text>
-    <rect x="98" y="92" width="26" height="10" rx="2" fill="#e2e8f0"/>
-    <text x="86" y="148" text-anchor="middle" font-size="11" font-weight="600" fill="#22543d">2SC2412K + 5 R + 3 C</text>
-    <text x="86" y="164" text-anchor="middle" font-size="10.5" fill="#4a5568">Matches 75 Ω coax</text>
-    <text x="86" y="180" text-anchor="middle" font-size="10.5" fill="#4a5568">Secure w/ Kapton tape</text>
-  </g>
-
-  <!-- Arrow 3->4 -->
-  <line x1="644" y1="203" x2="674" y2="203" stroke="#dd6b20" stroke-width="2.5"/>
-  <polygon points="680,203 670,197 670,209" fill="#dd6b20"/>
-
-  <!-- Step 4: Rear Panel RCA -->
-  <g transform="translate(682, 108)">
-    <rect width="142" height="190" rx="10" fill="#fffaf0" stroke="#dd6b20" stroke-width="2"/>
-    <circle cx="24" cy="24" r="13" fill="#dd6b20"/>
-    <text x="24" y="29" text-anchor="middle" font-size="13" font-weight="700" fill="#ffffff">4</text>
-    <text x="46" y="29" font-size="13" font-weight="700" fill="#7b341e">Rear Panel</text>
-    <!-- RCA jack -->
-    <circle cx="71" cy="92" r="28" fill="#ffffff" stroke="#dd6b20" stroke-width="4"/>
-    <circle cx="71" cy="92" r="10" fill="#dd6b20"/>
-    <text x="71" y="148" text-anchor="middle" font-size="11" font-weight="700" fill="#c05621">DIGITAL OUT</text>
-    <text x="71" y="164" text-anchor="middle" font-size="10.5" fill="#4a5568">Insulated RCA jack</text>
-    <text x="71" y="180" text-anchor="middle" font-size="10.5" fill="#4a5568">44.1 kHz / 24-bit</text>
-  </g>
-
-  <!-- Bottom Verification Bar -->
-  <rect x="36" y="324" width="788" height="58" rx="8" fill="#f7fafc" stroke="#cbd5e0" stroke-width="1.5"/>
-  <text x="56" y="348" font-size="13" font-weight="700" fill="#1a202c">What stays untouched:</text>
-  <text x="56" y="368" font-size="11.2" fill="#4a5568">• Stock analog RCA audio (PCM1742KE DAC) is bit-for-bit identical to stock firmware.   • All buttons, jog, USB, CD, and mods work normally.</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 470" width="960" height="470" role="img" aria-labelledby="t d" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">
+<title id="t">CDJ-850 S/PDIF mod: how it fits together</title><desc id="d">Block diagram: a patched update turns on the DAX inside IC301. Pin 69 feeds a small buffer board and a DIGITAL OUT RCA jack. Pin 73 clocks the DAC and, through a jumper, pin 70.</desc>
+<defs><marker id="ai" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#1f2328"/></marker><marker id="am" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#59636e"/></marker><marker id="as" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#bc4c00"/></marker><marker id="ac" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#0969da"/></marker><marker id="an" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#1a7f37"/></marker><marker id="av" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#cf222e"/></marker></defs>
+<rect x="1" y="1" width="958" height="468" rx="10" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
+<text x="28" y="40" font-size="21" fill="#1f2328" text-anchor="start" font-weight="600">CDJ-850 S/PDIF mod: how it fits together</text>
+<text x="28" y="62" font-size="13.5" fill="#59636e" text-anchor="start">Solid lines exist in every CDJ-850. Dashed lines and green parts are what you add.</text>
+<rect x="28" y="84" width="684" height="358" rx="10" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5"/>
+<text x="44" y="106" font-size="12.5" fill="#59636e" text-anchor="start" font-weight="600">Inside the deck</text>
+<rect x="48" y="128" width="112" height="86" rx="6" fill="#fff" stroke="#1f2328" stroke-width="1.5"/>
+<text x="104" y="154" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="600">IC103</text>
+<text x="104" y="172" font-size="12" fill="#59636e" text-anchor="middle">MAIN CPU</text>
+<text x="104" y="198" font-size="11.5" fill="#1a7f37" text-anchor="middle" font-weight="600">patched firmware</text>
+<rect x="208" y="122" width="300" height="226" rx="6" fill="#fff" stroke="#1f2328" stroke-width="2"/>
+<text x="222" y="144" font-size="13" fill="#1f2328" text-anchor="start" font-weight="600">IC301 · DSP56371 audio DSP</text>
+<rect x="224" y="196" width="96" height="76" rx="6" fill="#f6f8fa" stroke="#59636e" stroke-width="1.5"/>
+<text x="272" y="222" font-size="12.5" fill="#1f2328" text-anchor="middle">Output</text>
+<text x="272" y="238" font-size="12.5" fill="#1f2328" text-anchor="middle">ring buffer</text>
+<text x="272" y="257" font-size="11.5" fill="#59636e" text-anchor="middle">24-bit</text>
+<rect x="376" y="160" width="76" height="44" rx="6" fill="#f6f8fa" stroke="#59636e" stroke-width="1.5"/>
+<text x="414" y="187" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="600">ESAI</text>
+<rect x="376" y="252" width="76" height="52" rx="6" fill="#dafbe1" stroke="#1a7f37" stroke-width="2"/>
+<text x="414" y="275" font-size="13" fill="#1a7f37" text-anchor="middle" font-weight="600">DAX</text>
+<text x="414" y="292" font-size="11.5" fill="#1a7f37" text-anchor="middle">S/PDIF</text>
+<polyline points="160,171 205,171" fill="none" stroke="#1f2328" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#ai)"/>
+<text x="182" y="162" font-size="11" fill="#59636e" text-anchor="middle">boot</text>
+<polyline points="320,220 346,220 346,182 373,182" fill="none" stroke="#1f2328" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#ai)"/>
+<polyline points="320,248 346,248 346,278 373,278" fill="none" stroke="#1a7f37" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="6 4" marker-end="url(#an)"/>
+<rect x="496" y="219" width="26" height="18" rx="3" fill="#fff" stroke="#0969da" stroke-width="1.5"/>
+<text x="509" y="232.5" font-size="11.5" fill="#0969da" text-anchor="middle" font-weight="600">73</text>
+<rect x="496" y="243" width="26" height="18" rx="3" fill="#fff" stroke="#0969da" stroke-width="1.5"/>
+<text x="509" y="256.5" font-size="11.5" fill="#0969da" text-anchor="middle" font-weight="600">70</text>
+<rect x="496" y="269" width="26" height="18" rx="3" fill="#fff" stroke="#bc4c00" stroke-width="1.5"/>
+<text x="509" y="282.5" font-size="11.5" fill="#bc4c00" text-anchor="middle" font-weight="600">69</text>
+<text x="486" y="232" font-size="11" fill="#0969da" text-anchor="end">clock</text>
+<polyline points="452,182 577,182" fill="none" stroke="#1f2328" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#ai)"/>
+<text x="545" y="173" font-size="11" fill="#59636e" text-anchor="middle">I²S</text>
+<rect x="580" y="150" width="112" height="64" rx="6" fill="#fff" stroke="#1f2328" stroke-width="1.5"/>
+<text x="636" y="177" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="600">IC302</text>
+<text x="636" y="195" font-size="12" fill="#59636e" text-anchor="middle">PCM1742 DAC</text>
+<polyline points="522,228 604,228 604,217" fill="none" stroke="#0969da" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#ac)"/>
+<text x="622" y="232" font-size="11.5" fill="#0969da" text-anchor="start">11.2896 MHz</text>
+<polyline points="552,228 552,252 525,252" fill="none" stroke="#0969da" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="6 4" marker-end="url(#ac)"/>
+<circle cx="552" cy="228" r="3.5" fill="#0969da" stroke="#0969da" stroke-width="1.5"/>
+<text x="560" y="256" font-size="11.5" fill="#0969da" text-anchor="start">jumper, only if missing</text>
+<polyline points="452,278 493,278" fill="none" stroke="#bc4c00" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="548" y="298" width="152" height="84" rx="6" fill="#dafbe1" stroke="#1a7f37" stroke-width="2"/>
+<text x="624" y="324" font-size="13" fill="#1a7f37" text-anchor="middle" font-weight="600">Buffer board</text>
+<text x="624" y="343" font-size="11.5" fill="#1f2328" text-anchor="middle">1 transistor, 6 R, 3 C</text>
+<text x="624" y="361" font-size="11.5" fill="#1f2328" text-anchor="middle">3.3 V from V+3R3_A</text>
+<polyline points="522,278 534,278 534,340 545,340" fill="none" stroke="#bc4c00" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="6 4" marker-end="url(#as)"/>
+<rect x="752" y="140" width="180" height="72" rx="6" fill="#fff" stroke="#d0d7de" stroke-width="1.5"/>
+<text x="842" y="170" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="600">Analog RCA out</text>
+<text x="842" y="190" font-size="12" fill="#59636e" text-anchor="middle">unchanged</text>
+<polyline points="692,182 749,182" fill="none" stroke="#1f2328" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#ai)"/>
+<rect x="752" y="298" width="180" height="84" rx="6" fill="#dafbe1" stroke="#1a7f37" stroke-width="2"/>
+<circle cx="790" cy="340" r="18" fill="#fff" stroke="#1a7f37" stroke-width="3"/>
+<circle cx="790" cy="340" r="6" fill="#1a7f37" stroke="#1a7f37" stroke-width="1.5"/>
+<text x="820" y="335" font-size="13" fill="#1a7f37" text-anchor="start" font-weight="600">DIGITAL OUT</text>
+<text x="820" y="353" font-size="12" fill="#1f2328" text-anchor="start">RCA, 75 Ω</text>
+<polyline points="700,340 749,340" fill="none" stroke="#bc4c00" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="6 4" marker-end="url(#as)"/>
+<text x="842" y="404" font-size="11.5" fill="#59636e" text-anchor="middle">44.1 kHz stereo to a mixer</text>
+<text x="842" y="420" font-size="11.5" fill="#59636e" text-anchor="middle">or S/PDIF input</text>
+<text x="44" y="398" font-size="12" fill="#1f2328" text-anchor="start">S/PDIF carries the same samples as the DAC, so tempo,</text>
+<text x="44" y="416" font-size="12" fill="#1f2328" text-anchor="start">Master Tempo, scratching and reverse are all included.</text>
 </svg>

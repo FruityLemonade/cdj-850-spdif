@@ -1,131 +1,171 @@
-# Illustrated Step-by-Step Guide: Adding S/PDIF Digital Out to a CDJ-850
+# Step-by-step guide: S/PDIF output for a CDJ-850
 
-This guide walks through both the **DSP56371 firmware patch** (via USB stick) and the **7-part output buffer mod** inside the Pioneer CDJ-850, using Pioneer's own CDJ-400 digital output circuit (`RRV3679` p. 50 & p. 59).
+You will check two pins, flash a patched firmware, and add a small buffer board with an RCA jack.
 
-![End-to-End CDJ-850 S/PDIF Mod Overview](images/cdj850-install-overview.svg)
+![How the mod fits together](images/cdj850-install-overview.svg)
 
-> **Safety notice:** Unplug the CDJ-850 from AC mains before opening the enclosure. Solder with flux, work under magnification on the 0.5 mm LQFP-80 pins, and check continuity/shorts with a multimeter before powering back on.
+> **Not yet proven on a real deck.** The firmware patch works in simulation, but nobody has reported a finished build. You could be the first, so treat it as an experiment.
+
+> **Safety:** unplug the deck from the mains before opening it, and keep it unplugged for all meter checks and soldering. The power supply section carries mains voltage when plugged in.
+
+**You need:** a multimeter, a fine soldering iron, flux, magnification, a FAT32 USB stick, a computer with Python 3 and Git, and the [parts below](#31-parts). A scope helps but is not required.
 
 ---
 
-## Part 1 — Build & Flash the Patched Firmware
+## Part 1: Check IC301 before anything else
 
-### 1.1 Clone the repositories
+The patched firmware makes pin 69 an output. If the board ties that pin to ground, flashing first would short it, so check before you flash.
+
+![Location of pins 69, 70 and 73 on IC301](images/dsp56371-pinout.svg)
+
+1. Unplug the deck, open it and find **`IC301`** (`DSPC56371AF180`, 80 pins) on the MAIN board.
+2. Find the pin 1 mark. Turn your view so the mark is at the top left. Pins 61 to 80 are now along the top edge, counting from **right to left**.
+3. Set the meter to continuity and check:
+
+| Measure | You want | If not |
+| --- | --- | --- |
+| 69 to 68 (GND), 71 (+1.25 V) and 75 (+3.3 V) | all open | **Stop.** Do not flash the patch until pin 69 is freed. |
+| 70 to 73 | connected | See the next row. |
+| 70 to 68 (GND) and 75 (+3.3 V), if 70 to 73 is open | both open | Do **not** fit the jumper. Pin 70 has to be freed first. |
+
+4. Only if pin 70 is completely unconnected, join **pin 70 to pin 73** with a short piece of 30–34 AWG insulated wire. Check again that neither pin touches its neighbours.
+
+Without a clock on pin 70 the DAX stays silent, but the deck still plays normally through its analog outputs.
+
+---
+
+## Part 2: Build and flash the patched firmware
+
+### 2.1 Get the tools and the stock firmware
 
 ```bash
 git clone https://github.com/FruityLemonade/cdj-850-emulator.git
+```
+
+```bash
 git clone https://github.com/FruityLemonade/cdj-850-spdif.git
 ```
 
-### 1.2 Obtain stock CDJ-850 v1.13 firmware
+Download the official [CDJ-850 v1.13 update](https://downloads.support.alphatheta.com/firmwares/dj-players/CDJ-850/CDJ-850v113.zip) and unzip it, so that you have `fw/C850MAIN.UPD` next to the two folders.
 
-Download `CDJ-850v113.zip` from AlphaTheta and unzip `C850MAIN.UPD` into a local folder (for example `./fw/C850MAIN.UPD`).
-
-### 1.3 Extract and verify `main_unpacked.bin`
+### 2.2 Unpack it
 
 ```bash
 cd cdj-850-emulator
+```
+
+```bash
 ./scripts/firmware/prepare_firmware.sh --model cdj850 ../fw/C850MAIN.UPD /tmp/cdj850_prep
 ```
 
-Confirm every verification line prints `PASS`. The unpacked image is written to `/tmp/cdj850_prep/extract/main_unpacked.bin`.
+Every line under `verify:` must say `PASS`. The output folder must be new or empty.
 
-### 1.4 Patch the DSP56371 segments (`seg2` + `seg4`)
+### 2.3 Patch it
 
 ```bash
-python3 ../cdj-850-spdif/scripts/patch_cdj850_dsp.py \
-  --main /tmp/cdj850_prep/extract/main_unpacked.bin \
-  /tmp/cdj850_main_spdif.bin
+python3 ../cdj-850-spdif/scripts/patch_cdj850_dsp.py --main /tmp/cdj850_prep/extract/main_unpacked.bin /tmp/cdj850_main_spdif.bin
 ```
 
-What this changes:
-- **`seg2` (82 → 84 words):** sets `PCRD` (`X:$FFFFD7`) and `PRRD` (`X:$FFFFD6`) to `$000003` (enabling `ADO_PD1` pin 69 and `ACI_PD0` pin 70) and inserts `MOVEP #$00002D, X:$FFFFD0` (`XCTR`, identical to CDJ-400 v1.33).
-- **`seg4` (3824 → 3847 words):** appends a 23-word DAX ISR at `P:$0EF0` (zero extra RAM, analog ESAI0 TX output stays bit-for-bit identical) and points unused vectors `P:$2A` (`XADE`) and `P:$2E` (`XBLK`) to `P:$0EF0`.
+The script lists each change and ends without writing anything if the image is not stock v1.13. [dsp-firmware.md](dsp-firmware.md#the-patch) explains the changes.
 
-### 1.5 Repack and verify `C850MAIN.UPD`
+### 2.4 Repack and check it
 
 ```bash
-python3 scripts/firmware/c850_repack.py pack --version 0.13 \
-  ../fw/C850MAIN.UPD \
-  /tmp/cdj850_main_spdif.bin \
-  /tmp/C850MAIN.UPD
+python3 scripts/firmware/c850_repack.py pack --version 0.13 ../fw/C850MAIN.UPD /tmp/cdj850_main_spdif.bin /tmp/C850MAIN.UPD
+```
 
+```bash
 python3 scripts/firmware/c850_repack.py check /tmp/C850MAIN.UPD
 ```
 
-> **Why `--version 0.13`?** The CDJ-850 updater skips a file whose version string matches the running firmware (`1.13`). Labeling it `0.13` forces the deck to install it.
+The check must end with `OK`.
 
-### 1.6 Flash via USB
+**Why version 0.13?** The updater skips a file that carries the version it is already running. A version starting with 0 is always installed, and the deck then shows `Ver 0.13`, so you can tell that it is patched.
 
-1. Copy `/tmp/C850MAIN.UPD` to the root of a **FAT32** USB stick (exact filename: `C850MAIN.UPD`).
-2. With power off, hold **SOURCE SELECT/USB + RELOOP** and turn the deck on. Keep holding until the caution screen appears.
-3. Wait for `Connect USB storage device into top USB port.`, then plug in the stick.
-4. Wait for `NOW UPDATING` → `COMPLETE! Turn the power off` (**do not** unplug power during the flash).
-5. Power cycle the deck normally.
+### 2.5 Flash it
+
+1. Copy `/tmp/C850MAIN.UPD` to the top folder of a **FAT32** USB stick. Keep the name `C850MAIN.UPD`.
+2. With the deck off, hold **USB** (source select) and **RELOOP/EXIT**, and switch it on. Keep holding until the caution screen appears.
+3. When it asks for a USB device in the top port, insert the stick.
+4. Wait for `NOW UPDATING` to change to `COMPLETE!`. **Do not cut the power during the update.**
+5. Switch the deck off and on.
+6. Play a track and check the normal analog output before you go on.
+
+If an update is interrupted, the deck may show `E-7024`. Repeat the same USB steps to recover it.
 
 ---
 
-## Part 2 — Build & Install the Output Buffer Hardware
+## Part 3: Build the buffer board
 
-### 2.1 Parts list
+### 3.1 Parts
 
-| Qty | Part | CDJ-400 Ref | Notes |
+Ten parts plus the jack, and one optional diode:
+
+| Qty | Part | CDJ-400 ref. | Purpose |
 | --- | --- | --- | --- |
-| 1 | `2SC2412K` NPN transistor (or `2N3904` / `BC847`) | `Q102` | Check C-B-E pinout on datasheet |
-| 1 | `2.7 kΩ` resistor (1/4 W or 1/8 W) | `R109` | Series from `IC301` pin 69 |
-| 1 | `1.8 kΩ` resistor | `R144` | Base bias to `V+3R3_A` |
-| 1 | `3.9 kΩ` resistor | `R145` | Base bias to `GND` |
-| 1 | `220 Ω` resistor | `R147` | Emitter to `GND` |
-| 1 | `68 Ω` resistor | `R156` | Coax impedance match |
-| 1 | `22 kΩ` resistor | `R1517` | Output pulldown to `GND` |
-| 1 | `0.1 µF` film/ceramic cap | `C1506` | DC blocking |
-| 1 | `0.01 µF` ceramic cap | `C161` | `V+3R3_A` decoupling |
-| 1 | `100 µF / 6.3 V` electrolytic cap | `C162` | `V+3R3_A` bulk decoupling |
-| 1 | `6.2 V` TVS diode (`NNCD6.2MF`, optional) | `D1509` | ESD protection on RCA jack |
-| 1 | Insulated panel-mount RCA jack | `JA1503` | Rear panel `DIGITAL OUT` |
-| — | 30–34 AWG Kynar wire, Kapton tape, small perfboard | — | ~28 × 18 mm board |
+| 1 | NPN transistor, `2N3904` (Pioneer uses the SMD `2SC2412K`) | `Q102` | Buffer |
+| 1 | 2.7 kΩ | `R109` | In series from pin 69 |
+| 1 | 1.8 kΩ | `R144` | Base bias to 3.3 V |
+| 1 | 3.9 kΩ | `R145` | Base bias to GND |
+| 1 | 220 Ω | `R147` | Emitter to GND |
+| 1 | 68 Ω | `R156` | Matches the 75 Ω cable |
+| 1 | 22 kΩ | `R1517` | Output to GND |
+| 1 | 0.1 µF film or ceramic | `C1506` | Blocks DC |
+| 1 | 0.01 µF ceramic | `C161` | Supply decoupling |
+| 1 | 100 µF, 6.3 V or more | `C162` | Supply decoupling |
+| 1 | 6.2 V ESD diode, *optional* | `D1509` | Protects the output |
+| 1 | Insulated panel-mount RCA jack | `JA1503` | `DIGITAL OUT` |
 
-### 2.2 Locate `IC301` pins 69, 70, and 73
+Resistors are ⅛ W. You also need perfboard, 30–34 AWG insulated wire, thin coax and Kapton tape.
 
-![IC301 DSPC56371AF180 LQFP-80 pinout and pin 70-73 jumper diagram](images/dsp56371-pinout.svg)
+### 3.2 Schematic
 
-With the deck **unplugged**, disassemble to expose the **MAIN PCB** and find **`IC301` (`DSPC56371AF180`, 80-pin LQFP)**:
+![Output buffer schematic with expected levels](images/spdif-buffer-schematic.svg)
 
-1. Locate the pin 1 dot/chamfer and count around to **pins 66–75** (0.5 mm pitch).
-2. With a multimeter in continuity mode:
-   - Confirm **pin 69 (`ADO_PD1`)** is **not** shorted to `GND` (pin 68) or `+1.25 V` (pin 71).
-   - Check whether **pin 70 (`ACI_PD0`)** already has continuity to **pin 73 (`HCKT_PC5`, 11.2896 MHz `CLK_DAC11M`)**.
-3. If pin 70 is **not** connected to pin 73, bridge them with a short jumper of 30–34 AWG magnet wire.
+### 3.3 Layout
 
-*(Optional bench check before soldering the buffer: power on with a track playing and probe **pin 69** with an oscilloscope — you should see a ~3.3 Vpp S/PDIF bi-phase mark waveform at ~2.82 MHz.)*
+![Perfboard layout, component side and solder side](images/perfboard-layout.svg)
 
-### 2.3 Output buffer schematic
+1. Cut the perfboard to 19 × 8 holes (about 50 × 22 mm).
+2. Fit the parts as in the upper drawing and join them as in the lower one.
+3. Check the transistor's pin order in its datasheet. The drawing is for a `2N3904`.
+4. Before connecting it to the deck, measure from +3.3 V to GND. Once `C162` has charged it should read a few kΩ, not a short.
+5. Cover the solder side with Kapton tape.
 
-![S/PDIF Output Buffer Schematic (CDJ-400 Reference)](images/spdif-buffer-schematic.svg)
+### 3.4 Connect it
 
-> **Optional galvanic isolation:** Insert a 1:1 S/PDIF pulse transformer (such as `PE-65612` or `SC947`) between `C1506` and the RCA jack if you want full ground-loop isolation.
+With the deck unplugged:
 
-### 2.4 Build the buffer on perfboard
+1. **IN:** the shortest practical insulated wire to `IC301` **pin 69**.
+2. **+3.3 V and GND:** take `V+3R3_A` and digital ground from a decoupling capacitor near `IC301`. Confirm the 3.3 V point with a meter first.
+3. **OUT and GND:** thin coax to the RCA jack, with OUT on the centre and GND on the shell.
+4. Fix the board and wires so that nothing can touch the chassis or the mains section.
+5. Check again that pin 69 is not shorted to its neighbours or to ground.
 
-![Suggested Perfboard Layout (2.54 mm Pitch, Top View)](images/perfboard-layout.svg)
-
-1. Solder the resistors, capacitors, and NPN transistor onto a small **11 × 6 hole** (~28 × 16 mm) perfboard.
-2. Double-check the transistor's **C-B-E pinout** before soldering (`2SC2412K` SOT-23 and `2N3904` TO-92 have different pin orders).
-3. Wrap the solder side with **Kapton tape** (or heat-shrink tubing) to prevent shorts against the chassis or PCB.
-
-### 2.5 Wire and test
-
-1. Solder a short Kynar wire from **`IC301` pin 69 (`ADO_PD1`)** to the **`2.7 kΩ` input** on the buffer board.
-2. Tap **`V+3R3_A`** (`+3.3 V`) and digital **`GND`** from nearby decoupling capacitors on `IC301`.
-3. Drill and mount the **insulated RCA jack** on the rear panel, labeling it **`DIGITAL OUT`**.
-4. Run a short shielded coax (or tightly twisted pair) from the buffer output (`0.1 µF` + `22 kΩ` node) to the RCA center pin, and return wire to the RCA shell.
-5. **Final checks:**
-   - Power on and confirm the **analog RCA output** still works normally.
-   - Connect a 75 Ω coaxial cable from **`DIGITAL OUT`** to a digital mixer input (e.g. DJM-800/900/V10) or S/PDIF interface set to **44.1 kHz**.
-   - Play a track and verify clean lock and audio across normal playback, pitch bend, Master Tempo, and reverse/scratch.
+A [pulse transformer](hardware.md#isolation-transformer-optional) can isolate the output, but start without one.
 
 ---
 
-## Reverting to stock firmware
+## Part 4: Test it
 
-To remove the firmware patch at any time, simply flash the untouched stock `C850MAIN.UPD` (v1.13) via the same **SOURCE SELECT/USB + RELOOP** USB update flow. Because `0.13 < 1.13`, the deck will accept the stock update cleanly.
+1. Switch the deck on and check that the analog output still works.
+2. Connect **DIGITAL OUT** to a mixer or interface with a 75 Ω coax cable. Set the input to S/PDIF and, if it asks, **44.1 kHz**.
+3. Play a track. Then try tempo, Master Tempo, scratching and reverse.
+
+On a scope you should see something like this:
+
+![Expected S/PDIF waveform at pin 69 and at the jack](images/spdif-waveform.svg)
+
+| Symptom | Look at |
+| --- | --- |
+| Nothing on pin 69 | Does the deck show `Ver 0.13`? Is there 11.2896 MHz on pin 70? |
+| Signal on pin 69, nothing at the jack | Transistor orientation, 3.3 V on the collector, `C1506` |
+| Signal at the jack, but the mixer does not lock | Level (about 0.5 Vpp with the cable connected), 75 Ω cable, input set to 44.1 kHz |
+| Mixer locks, but no sound | Mixer input selection. Compare with the analog output |
+| Deck shows `E-6002` | The DSP did not start. Check for shorts at `IC301`, then flash stock firmware |
+
+---
+
+## Going back to stock
+
+Flash the original `C850MAIN.UPD` with the same steps as in [2.5](#25-flash-it). The deck accepts it because its version differs from `0.13`. The buffer board can stay in: stock firmware leaves pin 69 inactive.

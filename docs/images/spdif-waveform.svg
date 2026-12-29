@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 452" width="960" height="452" role="img" aria-labelledby="t d" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">
+<title id="t">What you should see on the scope</title><desc id="d">Biphase mark waveform for the bits 1 0 1 1 0 0 1 0 at pin 69 with 3.3 volts peak to peak and at the jack with 0.5 volts peak to peak into 75 ohms.</desc>
+<defs><marker id="ai" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#1f2328"/></marker><marker id="am" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#59636e"/></marker><marker id="as" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#bc4c00"/></marker><marker id="ac" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#0969da"/></marker><marker id="an" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#1a7f37"/></marker><marker id="av" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#cf222e"/></marker></defs>
+<rect x="1" y="1" width="958" height="450" rx="10" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
+<text x="28" y="40" font-size="21" fill="#1f2328" text-anchor="start" font-weight="600">What you should see on the scope</text>
+<text x="28" y="62" font-size="13.5" fill="#59636e" text-anchor="start">Biphase mark code at 44.1 kHz: 64 bits per frame, so 354 ns per bit. The level always flips at a bit boundary, and flips again mid-bit for a 1.</text>
+<text x="234.0" y="102" font-size="16" fill="#1f2328" text-anchor="middle" font-weight="600">1</text>
+<polyline points="190,110 190,366" fill="none" stroke="#d0d7de" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="3 4"/>
+<text x="322.0" y="102" font-size="16" fill="#1f2328" text-anchor="middle" font-weight="600">0</text>
+<polyline points="278,110 278,366" fill="none" stroke="#d0d7de" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="3 4"/>
+<text x="410.0" y="102" font-size="16" fill="#1f2328" text-anchor="middle" font-weight="600">1</text>
+<polyline points="366,110 366,366" fill="none" stroke="#d0d7de" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="3 4"/>
+<text x="498.0" y="102" font-size="16" fill="#1f2328" text-anchor="middle" font-weight="600">1</text>
+<polyline points="454,110 454,366" fill="none" stroke="#d0d7de" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="3 4"/>
+<text x="586.0" y="102" font-size="16" fill="#1f2328" text-anchor="middle" font-weight="600">0</text>
+<polyline points="542,110 542,366" fill="none" stroke="#d0d7de" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="3 4"/>
+<text x="674.0" y="102" font-size="16" fill="#1f2328" text-anchor="middle" font-weight="600">0</text>
+<polyline points="630,110 630,366" fill="none" stroke="#d0d7de" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="3 4"/>
+<text x="762.0" y="102" font-size="16" fill="#1f2328" text-anchor="middle" font-weight="600">1</text>
+<polyline points="718,110 718,366" fill="none" stroke="#d0d7de" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="3 4"/>
+<text x="850.0" y="102" font-size="16" fill="#1f2328" text-anchor="middle" font-weight="600">0</text>
+<polyline points="806,110 806,366" fill="none" stroke="#d0d7de" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="3 4"/>
+<polyline points="894,110 894,366" fill="none" stroke="#d0d7de" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="3 4"/>
+<text x="176" y="102" font-size="12.5" fill="#59636e" text-anchor="end">data bit</text>
+<polyline points="190,214 190,214 190,134 234.0,134 234.0,214 278,214 278,134 366,134 366,214 410.0,214 410.0,134 454,134 454,214 498.0,214 498.0,134 542,134 542,214 630,214 630,134 718,134 718,214 762.0,214 762.0,134 806,134 806,214 894,214" fill="none" stroke="#bc4c00" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="28" y="166" font-size="14" fill="#1f2328" text-anchor="start" font-weight="600">IC301 pin 69</text>
+<text x="28" y="184" font-size="12" fill="#59636e" text-anchor="start">needs the patch</text>
+<text x="28" y="200" font-size="12" fill="#59636e" text-anchor="start">and an 11.2896 MHz clock</text>
+<text x="182" y="138" font-size="12" fill="#bc4c00" text-anchor="end">3.3 V</text>
+<text x="182" y="218" font-size="12" fill="#bc4c00" text-anchor="end">0 V</text>
+<polyline points="190,316 190,316 190,280 234.0,280 234.0,316 278,316 278,280 366,280 366,316 410.0,316 410.0,280 454,280 454,316 498.0,316 498.0,280 542,280 542,316 630,316 630,280 718,280 718,316 762.0,316 762.0,280 806,280 806,316 894,316" fill="none" stroke="#bc4c00" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="28" y="290" font-size="14" fill="#1f2328" text-anchor="start" font-weight="600">DIGITAL OUT</text>
+<text x="28" y="308" font-size="12" fill="#59636e" text-anchor="start">with 75 Ω load</text>
+<text x="904" y="284" font-size="11.5" fill="#bc4c00" text-anchor="start">+0.25 V</text>
+<text x="904" y="320" font-size="11.5" fill="#bc4c00" text-anchor="start">−0.25 V</text>
+<text x="904" y="138" font-size="11.5" fill="#bc4c00" text-anchor="start">high</text>
+<text x="904" y="218" font-size="11.5" fill="#bc4c00" text-anchor="start">low</text>
+<polyline points="278,346 366,346" fill="none" stroke="#1f2328" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="278,341 278,351" fill="none" stroke="#1f2328" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="366,341 366,351" fill="none" stroke="#1f2328" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="322.0" y="364" font-size="12" fill="#1f2328" text-anchor="middle">354 ns (0 bit)</text>
+<polyline points="366,346 410.0,346" fill="none" stroke="#1f2328" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="366,341 366,351" fill="none" stroke="#1f2328" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="410.0,341 410.0,351" fill="none" stroke="#1f2328" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="372" y="364" font-size="12" fill="#1f2328" text-anchor="start">177 ns (half of a 1)</text>
+<rect x="28" y="384" width="904" height="48" rx="8" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.2"/>
+<text x="44" y="404" font-size="12.5" fill="#1f2328" text-anchor="start">A run of 1s is a 2.82 MHz square wave and a run of 0s is 1.41 MHz. Every subframe also starts with a preamble that holds the</text>
+<text x="44" y="421" font-size="12.5" fill="#1f2328" text-anchor="start">level for 1.5 bits (531 ns), so a triggered scope shows a mix of three pulse widths, not one clean frequency.</text>
+</svg>

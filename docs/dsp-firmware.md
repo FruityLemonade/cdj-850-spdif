@@ -1,120 +1,97 @@
-# DSP Firmware: CDJ-850 v1.13 vs. CDJ-400 v1.33
+# DSP firmware: CDJ-850 v1.13 and CDJ-400 v1.33
 
-Analysis performed by unpacking the official public firmware updates with `cdj-850-emulator`'s `scripts/firmware/prepare_firmware.sh`, extracting the four DSP56371 SHI bootstrap segments with `scripts/dsp/extract_segments.py`, scanning all segments statically for `MOVEP` accesses to `$FFFFD0–$FFFFD7`, and tracing writes dynamically for 1 second (44,100 frames) on the emulator's standalone DSP56300 core (`scripts/dsp/fx_harness.c`).
+How the CDJ-400 drives its S/PDIF output, what the CDJ-850 leaves out, and what the patch puts back.
 
-## DSP56371 DAX & Port D register map (`DSP56371UM.pdf`)
+Both programs come from Pioneer's public updates, unpacked with `cdj-850-emulator`'s `scripts/firmware/prepare_firmware.sh` and split with `scripts/dsp/extract_segments.py`. Addresses below are from disassembly.
+
+## Registers
 
 | Address | Register | Purpose |
 | --- | --- | --- |
-| `X:$FFFFD0` | `XCTR` | DAX Control Register — bits 5:0 = `[XSB, XCS1, XCS0, XBIE, XUIE, XDIE]` |
-| `X:$FFFFD1` | `XNADR` | DAX Non-Audio Data Register (V, U, C bits for channels A and B) |
-| `X:$FFFFD2` | `XADRA` | DAX Audio Data Register A (24-bit left sample) |
-| `X:$FFFFD3` | `XADRB` | DAX Audio Data Register B (24-bit right sample) |
-| `X:$FFFFD4` | `XSTR` | DAX Status Register (`XBLK`, `XAUR`, `XADE`) |
-| `X:$FFFFD5` | `PDRD` | Port D Data Register (`PD0` = `ACI`, `PD1` = `ADO`) |
-| `X:$FFFFD6` | `PRRD` | Port D Direction Register |
-| `X:$FFFFD7` | `PCRD` | Port D Control Register (`PC1=1, PC0=1` muxes pins 69/70 to DAX) |
+| `X:$FFFFD0` | `XCTR` | DAX control, bits 5:0 = `XSB`, `XCS1`, `XCS0`, `XBIE`, `XUIE`, `XDIE` |
+| `X:$FFFFD1` | `XNADR` | Validity, user and channel status bits. Channel status is bit 12 (A) and bit 15 (B) |
+| `X:$FFFFD2` | `XADRA` | Left sample, 24-bit, MSB-aligned |
+| `X:$FFFFD3` | `XADRB` | Right sample, 24-bit, MSB-aligned |
+| `X:$FFFFD4` | `XSTR` | DAX status (`XBLK`, `XAUR`, `XADE`) |
+| `X:$FFFFD5` | `PDRD` | Port D data (`PD0` = `ACI`, `PD1` = `ADO`) |
+| `X:$FFFFD6` | `PRRD` | Port D direction |
+| `X:$FFFFD7` | `PCRD` | Port D control. `3` gives pins 69 and 70 to the DAX |
+| `X:$FFFFFE` | `IPRP` | Peripheral interrupt priority. Bits 1:0 = ESAI, bits 7:6 = DAX, `0` = off |
 
-## Segment comparison
+DAX interrupt vectors: `P:$28` underrun, **`P:$2A` block transferred** (every 192 frames), **`P:$2E` audio data empty** (all other frames). These follow the open-source [dsp56300](https://github.com/dsp56300/dsp56300) emulator's table for the related DSP56362, and match what the two CDJ-400 handlers do.
 
-| Segment | CDJ-850 v1.13 | CDJ-400 v1.33 | Notes |
+## The four boot segments
+
+| Segment | CDJ-850 v1.13 | CDJ-400 v1.33 | Contents |
 | --- | --- | --- | --- |
-| `seg1` | `0x0C155B28` (9 words) | `0x3108DC88` (9 words) | No DAX accesses |
-| `seg2` | `0x0C155B49` (82 words) | `0x3108DCAC` (88 words) | Boot hardware init — **6 words shorter on CDJ-850** |
-| `seg3` | `0x0C155C45` (896 words) | `0x3108DDBC` (896 words) | Byte-identical tables; no DAX accesses |
-| `seg4` | `0x0C1566CB` (3824 words) | `0x3108E844` (3713 words) | Main runtime & ISRs |
+| `seg1` | `0x0C155B28` (9 words) | `0x3108DC88` (9 words) | Clock setup |
+| `seg2` | `0x0C155B49` (82 words) | `0x3108DCAC` (88 words) | Peripheral setup |
+| `seg3` | `0x0C155C45` (896 words) | `0x3108DDBC` (896 words) | Tables and variables, **identical** |
+| `seg4` | `0x0C1566CB` (3824 words) | `0x3108E844` (3713 words) | Main program and interrupts |
 
-## Dynamic trace results (boot + 44,100 frames)
+## What the CDJ-850 leaves out
 
-### CDJ-850 v1.13 (stock) — **DAX disabled**
-
-```text
-[DAX WR] PC=$002F  X:$FFFFD7 (PCRD ) <= $000000  (count=1)
-[DAX WR] PC=$0030  X:$FFFFD6 (PRRD ) <= $000000  (count=1)
-[DAX WR] PC=$004C  X:$FFFFD1 (XNADR) <= $000000  (count=1)
-[DAX WR] PC=$004D  X:$FFFFD2 (XADRA) <= $000000  (count=1)
-[DAX WR] PC=$004E  X:$FFFFD2 (XADRA) <= $000000  (count=2)
-
-=== DAX/PORT-D WRITE SUMMARY ===
-  XCTR  ($FFFFD0)   : 0 writes
-  XNADR ($FFFFD1)   : 1 writes
-  XADRA ($FFFFD2)   : 2 writes
-  XADRB ($FFFFD3)   : 0 writes
-  XSTR  ($FFFFD4)   : 0 writes
-  PDRD  ($FFFFD5)   : 0 writes
-  PRRD  ($FFFFD6)   : 1 writes
-  PCRD  ($FFFFD7)   : 1 writes
-```
-
-`seg1`, `seg3`, and `seg4` contain **zero `MOVEP` instructions** targeting `$FFFFD0–$FFFFD7`.
-
-### CDJ-400 v1.33 (stock) — **DAX enabled**
-
-```text
-[DAX WR] PC=$002F  X:$FFFFD7 (PCRD ) <= $000003  (count=1)
-[DAX WR] PC=$0030  X:$FFFFD6 (PRRD ) <= $000003  (count=1)
-[DAX WR] PC=$004C  X:$FFFFD0 (XCTR ) <= $00002D  (count=1)
-[DAX WR] PC=$0052  X:$FFFFD1 (XNADR) <= $000000  (count=1)
-[DAX WR] PC=$0053  X:$FFFFD2 (XADRA) <= $000000  (count=1)
-[DAX WR] PC=$0054  X:$FFFFD2 (XADRA) <= $000000  (count=2)
-```
-
-*(Note: `XADRA`/`XADRB` were not written during the standalone `fx_harness` run because the emulator's DSP56300 core does not yet model the DAX `XADE` / `XBLK` interrupt timer.)*
-
-## Exact `seg2` differences
-
-| CDJ-400 `seg2` | CDJ-850 `seg2` | Meaning |
+| Step | CDJ-400 | CDJ-850 |
 | --- | --- | --- |
-| `P:$002F: $08D017` (`PCRD <= $000003`) | `P:$002F: $08C417` (`PCRD <= $000000`) | Enable `ACI_PD0` (pin 70) & `ADO_PD1` (pin 69) as DAX |
-| `P:$0030: $08D016` (`PRRD <= $000003`) | `P:$0030: $08C416` (`PRRD <= $000000`) | Port D direction = `$000003` |
-| `P:$0050–51: $08F490 $00002D` (`XCTR <= $00002D`) | *(omitted)* | Enable DAX (`XSB=1, XCS=01 [ACI], XBIE=1, XUIE=0, XDIE=1`) |
-| `P:$0052: $08CF11` (`XNADR <= $000000`) | `P:$004C: $08CF11` (`XNADR <= $000000`) | Clear non-audio/channel status |
-| `P:$0053–54: $08C412`, `$08CE12` (`XADRA <= 0`) | `P:$004D–4E: $08C412`, `$08CE12` (`XADRA <= 0`) | Clear `XADRA` |
+| Give pins 69/70 to the DAX | `seg2 P:$002F–30`: `PCRD = PRRD = $000003` | same place: both `$000000` |
+| Start the DAX | `seg2 P:$0050`: `XCTR = $00002D` | missing |
+| Allow its interrupts | `seg4 P:$0E4F`: `IPRP = $000043` | `seg4 P:$0EBE`: `IPRP = $000003` |
+| Block interrupt | `P:$2A` → `P:$03EE` | unused |
+| Data interrupt | `P:$2E` → `P:$03F4` | unused |
 
-`XCTR = $00002D` (`0b101101`):
-- `XSB = 1` (bit 5): start audio block
-- `XCS1:XCS0 = 01` (bits 4:3): external clock input `ACI` (pin 70)
-- `XBIE = 1` (bit 2): block interrupt enable (`P:$2E`)
-- `XUIE = 0` (bit 1): underrun interrupt disabled
-- `XDIE = 1` (bit 0): data-register empty interrupt enable (`P:$2A`)
+`XCTR = $00002D` means start of block set, clock from pin 70 at 256 × fs, and block and data interrupts on.
 
-## Exact `seg4` differences
+What both share:
 
-| Interrupt Vector | CDJ-400 `seg4` | CDJ-850 `seg4` |
-| --- | --- | --- |
-| `P:$2A` (DAX `XADE` empty) | `0BF080 0003EE` (`JSR P:$03EE`) | `0D00FF 000000` (unused) |
-| `P:$2E` (DAX block) | `0BF080 0003F4` (`JSR P:$03F4`) | `0D00FF 000000` (unused) |
+- **Clock:** `TCCR = $F4C200` and `TCR = $527D00` are the same, so pin 73 outputs 11.2896 MHz on both decks, and the DAC gets 24-bit samples in 32-bit slots.
+- **Output ring:** 64 words at `Y:$0E80`, holding MSB-aligned 24-bit samples, left then right. `X:$00` is the DAC's read pointer and starts at `$0E84`.
+- **DAX pointer:** `seg3` sets `Y:$13 = $0E80`, two frames behind the DAC. The CDJ-850 program never touches it again.
+- **Channel status:** `seg3` sets `Y:$14 = $008000` (category "CD"). The code that updates it from MAIN's command word is still there on the CDJ-850, at `P:$0CA5–$0CB5`.
 
-The CDJ-400's DAX ISR (`P:$03EE..$0414`) writes:
-- `XNADR` (`X:$FFFFD1`) at `P:$0403–0404` (`$547000 $FFFFD1`)
-- `XADRA` (`X:$FFFFD2`) at `P:$040A` (`$08CE12`, `MOVEP A, X:XADRA`)
-- `XADRB` (`X:$FFFFD3`) at `P:$040E` (`$08CE13`, `MOVEP A, X:XADRB`)
-- Restores saved registers and returns with `RTI` (`$000004`) at `P:$0414`.
+## The patch
 
-## Implemented patch & verification (`scripts/patch_cdj850_dsp.py`)
+![How the DAC and the DAX share the output ring](images/dsp-data-flow.svg)
 
-Both CDJ-400 and CDJ-850 store the ESAI0 TX circular output ring-buffer pointer `R0` at `X:$0000` (`M0 = $3F`, 64-word `Y:` ring buffer feeding `X:$FFFFA0`). The patch script therefore needs **zero extra RAM** and leaves the stock ESAI0 TX ISR (`P:$043E..$0454`) untouched:
+[`scripts/patch_cdj850_dsp.py`](../scripts/patch_cdj850_dsp.py) replaces words in place. No segment grows or moves, and the image keeps its size.
 
-1. **`seg2`** (`82 -> 84` words, relocated to end of `main_unpacked.bin` via descriptor table `0x0C1C1AE8`):
-   - At `P:$0028`, `R0` already holds `$000003`. Changing `P:$002F` (`$08C417 -> $08D017`) and `P:$0030` (`$08C416 -> $08D016`) writes `$000003` to `PCRD` (`X:$FFFFD7`) and `PRRD` (`X:$FFFFD6`).
-   - Inserts `MOVEP #$00002D, X:$FFFFD0` (`$08F490 $00002D`) before `P:$004C` (`XNADR`/`XADRA` clear).
-2. **`seg4`** (`3824 -> 3847` words, relocated to end of `main_unpacked.bin`):
-   - Appends a 23-word DAX ISR at `P:$0EF0` that saves `A2/A1/A0/R0/M0`, writes `XNADR <= $000000` (valid consumer 44.1 kHz stereo LPCM), reads `(L, R) = (Y:(R0-2), Y:(R0-1))` using `M0 = $3F`, shifts each left 8 bits (16-bit → 24-bit MSB-aligned), writes `XADRA` (`X:$FFFFD2`) and `XADRB` (`X:$FFFFD3`), restores registers, and returns with `RTI`.
-   - Points unused vectors `P:$2A` (`XADE`) and `P:$2E` (`XBLK`) to `JSR P:$0EF0` (`$0BF080 $000EF0`).
+| Where | Change |
+| --- | --- |
+| `seg2 P:$002F`, `P:$0030` | `PCRD` and `PRRD` = `$000003` |
+| `seg2 P:$004D–4E` | Two clears of `XADRA` become `XCTR = $00002D`. The handler fills `XADRA` anyway |
+| `seg4 P:$002A`, `P:$002E` | Vectors to the new handler |
+| `seg4 P:$00E0–F6` | The handler, 23 words, in the empty part of the vector table |
+| `seg4 P:$0EBE` | `IPRP = $000043` |
 
-### Verification (1 second / 44,100 frames with simulated DAX `XBLK`/`XADE` IRQs)
+Once per frame the handler sends the next channel status bit, then the left and right samples from the ring at `Y:$13`. At the start of each 192-frame block it reloads the status bits from `Y:$14`. It runs at a lower priority than the DAC interrupt, which can interrupt it at any time.
 
-```text
-[DAX WR] PC=$002F  X:$FFFFD7 (PCRD ) <= $000003  (count=1)
-[DAX WR] PC=$0030  X:$FFFFD6 (PRRD ) <= $000003  (count=1)
-[DAX WR] PC=$004A  X:$FFFFD0 (XCTR ) <= $00002D  (count=1)
-=== DAX/PORT-D SUMMARY (dax_irqs=46099) ===
-  XCTR ($FFFFD0)    : 1 writes
-  XNADR ($FFFFD1)   : 46100 writes
-  XADRA ($FFFFD2)   : 46101 writes
-  XADRB ($FFFFD3)   : 46099 writes
-  nonzero XADRA=43994  nonzero XADRB=43994
-```
+The samples go out with all 24 bits, as the DAC gets them. The CDJ-400 rounds to 16 bits at this point.
 
-- Analog ESAI0 TX output (`out850_stock.raw` vs. `out850_patched.raw`): **bit-for-bit identical** (`sha256: 2022414ac2e3c7f8ad58fe8b89bd329cfe353e15536958b2755fd1daaa6e154d`).
-- Remaining step for hardware: verify `IC301` pins 69 & 70 on the CDJ-850 PCB, build the 7-part output buffer from [hardware.md](hardware.md), repack `C850MAIN.UPD` with `cdj-850-emulator/scripts/firmware/c850_repack.py`, and test on physical hardware.
+The handler sits at `P:$00E0` to stay clear of `P:$0080`, where the `dsp_probe` mod in `cdj-850-mods` puts its code.
+
+## Test results
+
+`tests/run_dax_test.sh` runs the DSP program on the emulator's DSP core with a model of the DAX around it. The model delivers an interrupt only if the program has set up the pins, `XCTR` and `IPRP` itself. Each run plays three seconds of a stereo test signal, starting the DAX at five different offsets from the DAC.
+
+| Program | DAX interrupts | Underruns | S/PDIF compared with the DAC | DAC compared with stock |
+| --- | --- | --- | --- | --- |
+| Stock v1.13 | none, DAX off | – | – | – |
+| Patched, all 5 offsets | every frame (about 134,300) | 0 | 0 mismatches in about 130,300 frames, 3 frames later | identical |
+
+Channel status in this run started `0010 0000 0100 0000`, then zeros: consumer format, PCM audio, copying permitted, 44.1 kHz.
+
+The S/PDIF comparison covers the upper 16 bits, which is what the harness records from the DAC. The repacked `C850MAIN.UPD` passes `c850_repack.py check` and unpacks to the same patched image.
+
+**Not covered:** the electrical side, the board wiring, and real DAX hardware. The model is built from the register descriptions and the CDJ-400's code, not from a measured chip.
+
+## What was wrong with the first version
+
+The first version of the patch could not have worked on a deck:
+
+1. **The patched segments were erased before use.** They were appended at `0x0C392320`. MAIN's start-up code zeroes `0x0C1E27E0–0x0DDEFA20` before it uploads the DSP program, so the DSP would have received zeros. The deck would probably have stopped with `E-6002`.
+2. **The DAX interrupts stayed off.** `IPRP` was left at `$000003`. In the new test this version gets no interrupts at all, so the output is silent.
+3. **The samples were clipped.** They were shifted left by 8 bits although they already are 24-bit. With interrupts forced on, 94 % of the samples hit full scale.
+4. **The samples were taken from the DAC's moving pointer.** That pointer advances word by word, so left and right could swap, and frames could repeat or drop.
+
+The original check missed these because it raised the DAX interrupts by hand, ran the segments without MAIN, and only counted samples that were not zero.
+
+If a deck has been flashed with such a file, start it in update mode and [flash stock firmware](guide.md#going-back-to-stock).
