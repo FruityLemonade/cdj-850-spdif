@@ -1,0 +1,17 @@
+# Firmware & extracted binaries (never commit proprietary files)
+*.UPD
+*.upd
+*.HEX
+*.hex
+*.zip
+*.bin
+*.frame
+*.be24
+*.raw
+*.pdf
+
+# Build / scratch
+build/
+extract/
+__pycache__/
+*.pyc
